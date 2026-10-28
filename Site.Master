@@ -1,0 +1,385 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="TeaMart.SiteMaster" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TeaMart - Premium Organic Tea &amp; Coffee</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Font Awesome 6 Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --nav-bg: #2B3539;
+            --footer-bg: #1B232E;
+            --accent-yellow: #F5B01E;
+            --text-gray: #8F9CA7;
+            --text-sub: #ADB5BD;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #FFFFFF;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Top Navbar */
+        .navbar-custom {
+            background-color: var(--nav-bg);
+            padding: 12px 0;
+        }
+
+        .nav-link {
+            color: #C8D1D5 !important;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 0 10px;
+            transition: color 0.2s ease;
+        }
+
+            /* Active પેજનો કલર અને Hover કલર સરખો (Golden Yellow) */
+            .nav-link.active,
+            .nav-link:hover,
+            .dropdown-item.active {
+                color: var(--accent-yellow) !important;
+                font-weight: 600;
+            }
+
+        .search-box input {
+            font-size: 13px;
+            border-radius: 4px 0 0 4px;
+            border: none;
+            padding: 6px 14px;
+            outline: none;
+        }
+
+        .search-box button {
+            background-color: var(--accent-yellow);
+            color: #222;
+            font-weight: 600;
+            font-size: 13px;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            padding: 6px 16px;
+        }
+
+        .auth-links a {
+            color: #D1D5DB;
+            font-size: 13px;
+            text-decoration: none;
+            margin-left: 14px;
+        }
+
+            .auth-links a:hover {
+                color: #FFFFFF;
+            }
+
+        /* Figma Exact Footer */
+        .footer-custom {
+            background-color: var(--footer-bg);
+            color: var(--text-gray);
+            padding-top: 55px;
+            margin-top: auto;
+            font-size: 12.5px;
+        }
+
+        .footer-logo {
+            height: 62px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        .footer-brand-text {
+            color: #7A8995;
+            font-size: 11.5px;
+            line-height: 1.5;
+            margin-bottom: 0;
+        }
+
+        .footer-title {
+            color: var(--accent-yellow);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            letter-spacing: 0.3px;
+        }
+
+        .footer-info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #D0D7DE;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+            .footer-info-item i {
+                color: var(--accent-yellow);
+                font-size: 13px;
+                width: 14px;
+            }
+
+        .social-icons a {
+            color: #CED4DA;
+            font-size: 15px;
+            margin-right: 14px;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+            .social-icons a:hover {
+                color: var(--accent-yellow);
+            }
+
+        .newsletter-label {
+            font-size: 11px;
+            color: #7A8995;
+            margin-bottom: 8px;
+        }
+
+        .newsletter-input {
+            background-color: #FFFFFF;
+            border: none;
+            border-radius: 4px;
+            height: 34px;
+            font-size: 12px;
+            padding: 0 12px;
+            color: #333;
+            width: 100%;
+        }
+
+            .newsletter-input:focus {
+                box-shadow: none;
+                outline: none;
+            }
+
+        .btn-subscribe-custom {
+            background-color: var(--accent-yellow);
+            color: #1A202C;
+            font-weight: 700;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            height: 34px;
+            width: 100%;
+            margin-top: 8px;
+            transition: 0.2s;
+        }
+
+            .btn-subscribe-custom:hover {
+                background-color: #E29E10;
+            }
+
+        .footer-cat-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .footer-cat-list li {
+                margin-bottom: 10px;
+            }
+
+            .footer-cat-list a {
+                color: #CBD5E1;
+                text-decoration: none;
+                font-size: 12.5px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                transition: color 0.2s;
+            }
+
+                .footer-cat-list a:hover {
+                    color: var(--accent-yellow);
+                }
+
+        .footer-bottom-bar {
+            border-top: 1px solid #252F3C;
+            padding: 18px 0;
+            margin-top: 40px;
+            font-size: 11px;
+            color: #6C7A87;
+        }
+
+        .footer-bottom-links a {
+            color: #6C7A87;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 11px;
+        }
+
+            .footer-bottom-links a:hover {
+                color: #A0B0B9;
+            }
+    </style>
+    <asp:ContentPlaceHolder ID="head" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <!-- Top Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-custom">
+            <div class="container">
+                <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="Home.aspx">
+                    <img src='<%= ResolveUrl("~/Images/TeaMart.png") %>' alt="TeaMart" style="height: 45px; width: auto; object-fit: contain;" />
+                </a>
+                <button class="navbar-toggler text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navMenu">
+                    <ul class="navbar-nav mx-auto align-items-center" id="mainNavBar">
+                        <li class="nav-item"><a class="nav-link" href="Home.aspx">Home</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Categories</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="Tea.aspx">Tea</a></li>
+                                <li><a class="dropdown-item" href="Coffee.aspx">Coffee</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="Offer.aspx">Offers</a></li>
+                        <li class="nav-item"><a class="nav-link" href="About.aspx">About Us</a></li>
+                        <li class="nav-item"><a class="nav-link" href="Contact.aspx">Contact</a></li>
+                    </ul>
+
+                    <div class="d-flex align-items-center">
+                        <div class="d-flex search-box me-3">
+                            <input type="text" placeholder="Search for Products..." />
+                            <button type="button">Search</button>
+                        </div>
+                        <div class="auth-links">
+                            <a href="Register.aspx">Register</a>
+                            <a href="Login.aspx">Login</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Holder -->
+        <main class="flex-grow-1">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server">
+            </asp:ContentPlaceHolder>
+        </main>
+
+        <!-- Figma Matched Footer -->
+        <footer class="footer-custom">
+            <div class="container">
+                <div class="row g-4 justify-content-between">
+
+                    <!-- 1. Brand Logo & Text -->
+                    <div class="col-lg-3 col-md-4">
+                        <img src='<%= ResolveUrl("~/Images/TeaMart.png") %>' alt="TeaMart Logo" class="footer-logo" />
+                        <p class="footer-brand-text">
+                            TeaMart - Your Premium<br />
+                            Organic Tea &amp; Coffee Shop.
+                        </p>
+                    </div>
+
+                    <!-- 2. Contact Us -->
+                    <div class="col-lg-2 col-md-3">
+                        <div class="footer-title">Contact Us</div>
+                        <div class="footer-info-item">
+                            <i class="fa-solid fa-phone"></i>
+                            <span>+91 6353060649</span>
+                        </div>
+                        <div class="footer-info-item">
+                            <i class="fa-solid fa-envelope"></i>
+                            <span>Teamart@gmail.com</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Follow Us & Newsletter -->
+                    <div class="col-lg-3 col-md-4">
+                        <div class="footer-title">Follow Us</div>
+                        <div class="social-icons mb-3">
+                            <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        </div>
+
+                        <div class="footer-title mb-1">Newsletter</div>
+                        <div class="newsletter-label">Sign up to receive the latest updates and offers.</div>
+                        <div>
+                            <input type="email" class="newsletter-input" placeholder="Enter your email" />
+                            <button type="button" class="btn-subscribe-custom">Subscribe</button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Our Categories -->
+                    <div class="col-lg-2 col-md-3">
+                        <div class="footer-title">Our Categories</div>
+                        <ul class="footer-cat-list">
+                            <li>
+                                <a href="Tea.aspx">
+                                    <i class="fa-solid fa-leaf text-success" style="font-size: 11px;"></i>Organic Teas
+                                </a>
+                            </li>
+                            <li>
+                                <a href="Coffee.aspx">
+                                    <i class="fa-solid fa-mug-hot" style="color: #D97706; font-size: 11px;"></i>Premium Coffee
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#">
+                                    <i class="fa-solid fa-blender" style="color: #94A3B8; font-size: 11px;"></i>Accessories
+                                </a>
+                            </li>
+                            <li>
+                                <a href="Offer.aspx">
+                                    <i class="fa-solid fa-gift" style="color: #EF4444; font-size: 11px;"></i>Gift Sets
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- Bottom Copyright Bar -->
+                <div class="footer-bottom-bar d-flex flex-column flex-sm-row justify-content-between align-items-center">
+                    <div>
+                        &copy; 2026 TeaMart. All rights reserved.
+                    </div>
+                    <div class="footer-bottom-links mt-2 mt-sm-0">
+                        <a href="#">Privacy Policy</a>
+                        <a href="#">Terms of Service</a>
+                        <a href="#">Sitemap</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </form>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Dynamic Active Menu Highlight Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var currentPath = window.location.pathname.toLowerCase();
+            var navLinks = document.querySelectorAll("#mainNavBar .nav-link, #mainNavBar .dropdown-item");
+
+            navLinks.forEach(function (link) {
+                var href = link.getAttribute("href");
+                if (href && href !== "#") {
+                    var pageName = href.toLowerCase();
+                    if (currentPath.endsWith(pageName)) {
+                        link.classList.add("active");
+                        var parentDropdown = link.closest(".dropdown");
+                        if (parentDropdown) {
+                            var toggle = parentDropdown.querySelector(".dropdown-toggle");
+                            if (toggle) toggle.classList.add("active");
+                        }
+                    } else {
+                        link.classList.remove("active");
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
