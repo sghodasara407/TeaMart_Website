@@ -24,12 +24,12 @@ namespace TeaMart.Admin
         protected global::System.Web.UI.WebControls.Repeater rptOffers;
 
         /// <summary>
-        /// phNoData control.
+        /// trNoData control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.PlaceHolder phNoData;
+        protected global::System.Web.UI.HtmlControls.HtmlTableRow trNoData;
     }
 }

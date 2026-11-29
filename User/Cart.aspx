@@ -1,9 +1,6 @@
-﻿<%@ Page Title="Cart - TeaMart" Language="C#" MasterPageFile="~/User/Site1.Master" AutoEventWireup="true" %>
+﻿<%@ Page Title="Cart - TeaMart" Language="C#" MasterPageFile="~/User/Site1.Master" AutoEventWireup="true" CodeFile="Cart.aspx.cs" Inherits="TeaMart.User.Cart" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-
     <style>
         .cart-page-bg {
             background-color: #faf9f5;
@@ -13,12 +10,11 @@
         }
 
         .cart-wrapper {
-            max-width: 860px;
+            max-width: 900px;
             margin: 0 auto;
             padding: 0 20px;
         }
 
-        /* Top Header */
         .cart-header {
             text-align: center;
             margin-bottom: 35px;
@@ -38,7 +34,27 @@
             margin: 0;
         }
 
-        /* Main Cart Card */
+        .status-banner {
+            display: block;
+            margin-bottom: 18px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
         .cart-card {
             background-color: #ffffff;
             border-radius: 16px;
@@ -52,7 +68,6 @@
             flex-direction: column;
         }
 
-        /* Cart Item Row */
         .cart-item-row {
             display: flex;
             align-items: center;
@@ -73,8 +88,8 @@
         }
 
         .cart-item-img {
-            width: 80px;
-            height: 80px;
+            width: 82px;
+            height: 82px;
             border-radius: 10px;
             object-fit: cover;
             border: 1px solid #f1f3f5;
@@ -85,23 +100,27 @@
             font-size: 15.5px;
             font-weight: 700;
             color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .cart-item-meta {
+            font-size: 12px;
+            color: #64748b;
             margin-bottom: 5px;
         }
 
         .cart-item-price {
-            font-size: 15px;
-            font-weight: 700;
+            font-size: 15.5px;
+            font-weight: 800;
             color: #174226;
         }
 
-        /* Action Controls (Stepper & Delete) */
         .item-actions-wrap {
             display: flex;
             align-items: center;
             gap: 14px;
         }
 
-        /* Stepper Quantity Box */
         .stepper-box {
             display: flex;
             align-items: center;
@@ -115,57 +134,83 @@
         .stepper-btn {
             background: transparent;
             border: none;
-            color: #64748b;
-            font-size: 13px;
-            font-weight: 600;
-            width: 28px;
+            color: #475569;
+            font-size: 15px;
+            font-weight: 700;
+            width: 30px;
             height: 100%;
             cursor: pointer;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
+            text-decoration: none;
             transition: background-color 0.15s;
-            padding: 0;
         }
 
         .stepper-btn:hover {
             background-color: #f1f5f9;
-            color: #1e293b;
+            color: #0f172a;
         }
 
-        .stepper-input {
+        .stepper-val {
             width: 34px;
             text-align: center;
-            border: none;
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 700;
             color: #1e293b;
-            outline: none;
-            background: transparent;
-            padding: 0;
+            user-select: none;
         }
 
-        /* Remove Button */
         .btn-remove-item {
             background-color: #fef2f2;
-            color: #ef4444;
-            border: 1px solid #fee2e2;
+            color: #ef4444 !important;
+            border: 1px solid #fecaca;
             width: 34px;
             height: 34px;
             border-radius: 6px;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
+            text-decoration: none;
             cursor: pointer;
             transition: all 0.2s ease;
         }
 
         .btn-remove-item:hover {
             background-color: #fee2e2;
-            color: #dc2626;
+            color: #dc2626 !important;
+            border-color: #fca5a5;
         }
 
-        /* Summary & Checkout Footer */
+        .btn-remove-item svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+
+        .empty-cart-box {
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        .empty-cart-box p {
+            font-size: 15px;
+            color: #64748b;
+            margin: 0 0 18px 0;
+        }
+
+        .btn-shop-now {
+            display: inline-block;
+            background-color: #143823;
+            color: #ffffff !important;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            margin: 0 6px;
+        }
+
         .cart-footer-row {
             display: flex;
             justify-content: space-between;
@@ -178,7 +223,7 @@
         }
 
         .cart-total-label {
-            font-size: 14px;
+            font-size: 13.5px;
             color: #64748b;
             margin-bottom: 2px;
         }
@@ -208,7 +253,6 @@
             transform: translateY(-1px);
         }
 
-        /* Responsive */
         @media (max-width: 600px) {
             .cart-card {
                 padding: 20px 18px;
@@ -242,71 +286,95 @@
     <div class="cart-page-bg">
         <div class="cart-wrapper">
             
-            <!-- Header -->
             <div class="cart-header">
                 <h1>Shopping Cart</h1>
                 <p>Review your selected items before proceeding to payment.</p>
             </div>
 
-            <!-- Cart Box -->
+            <asp:Label ID="lblCartMsg" runat="server" Visible="false" EnableViewState="false" />
+
             <div class="cart-card">
-                <div class="cart-list">
 
-                    <!-- Sample Item 1 -->
-                    <div class="cart-item-row">
-                        <div class="item-details-wrap">
-                            <img src='<%= ResolveUrl("~/images/T1.jpg") %>' 
-                                 class="cart-item-img" 
-                                 alt="Assam CTC Black Tea" 
-                                 onerror="this.src='https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=200';" />
-                            <div>
-                                <div class="cart-item-title">Assam CTC Black Tea</div>
-                                <div class="cart-item-price">&#8377;24.00</div>
-                            </div>
-                        </div>
+                <asp:Panel ID="pnlCartItems" runat="server">
+                    <div class="cart-list">
+                        <asp:Repeater ID="rptCart" runat="server" OnItemCommand="rptCart_ItemCommand">
+                            <ItemTemplate>
+                                <div class="cart-item-row">
+                                    <div class="item-details-wrap">
+                                        <img src='<%# GetImageUrl(Eval("ImageUrl")) %>'
+                                             class="cart-item-img"
+                                             alt='<%#: Eval("ProductName") %>'
+                                             onerror="this.onerror=null;this.src='/images/T1.jpg';" />
+                                        <div>
+                                            <div class="cart-item-title"><%#: Eval("ProductName") %></div>
+                                            <div class="cart-item-meta">
+                                                Unit Price: &#8377;<%# FormatAmount(Eval("Price")) %> &bull; Added: <%# FormatDate(Eval("Created_at")) %>
+                                            </div>
+                                            <div class="cart-item-price">&#8377;<%# FormatAmount(Eval("TotalPrice")) %></div>
+                                        </div>
+                                    </div>
 
-                        <div class="item-actions-wrap">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="updateCartQty('qty_1', -1)">-</button>
-                                <input type="text" id="qty_1" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="updateCartQty('qty_1', 1)">+</button>
-                            </div>
-                            <button type="button" class="btn-remove-item" title="Remove Item" onclick="return confirm('Remove this item from your cart?');">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
+                                    <div class="item-actions-wrap">
+                                        <div class="stepper-box">
+                                            <asp:LinkButton ID="btnDecrease"
+                                                runat="server"
+                                                CommandName="DecreaseQty"
+                                                CommandArgument='<%# Eval("CartId") %>'
+                                                CssClass="stepper-btn">-</asp:LinkButton>
+
+                                            <span class="stepper-val"><%# Eval("Quantity") %></span>
+
+                                            <asp:LinkButton ID="btnIncrease"
+                                                runat="server"
+                                                CommandName="IncreaseQty"
+                                                CommandArgument='<%# Eval("CartId") %>'
+                                                CssClass="stepper-btn">+</asp:LinkButton>
+                                        </div>
+
+                                        <asp:LinkButton ID="btnRemove"
+                                            runat="server"
+                                            CommandName="RemoveItem"
+                                            CommandArgument='<%# Eval("CartId") %>'
+                                            CssClass="btn-remove-item"
+                                            ToolTip="Remove Item"
+                                            OnClientClick="return confirm('Remove this item from your cart?');">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                                <path d="M10 11v6"></path>
+                                                <path d="M14 11v6"></path>
+                                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                                            </svg>
+                                        </asp:LinkButton>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </div>
 
-                </div>
-
-                <!-- Footer Checkout Row -->
-                <div class="cart-footer-row">
-                    <div>
-                        <div class="cart-total-label">Subtotal</div>
-                        <div class="cart-total-val">&#8377;24.00</div>
+                    <div class="cart-footer-row">
+                        <div>
+                            <div class="cart-total-label">Subtotal (<asp:Literal ID="litItemCount" runat="server" Text="0" /> items)</div>
+                            <div class="cart-total-val">&#8377;<asp:Literal ID="litSubtotal" runat="server" Text="0.00" /></div>
+                        </div>
+                        <a href="Payment.aspx" class="btn-checkout">
+                            Proceed to Checkout
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
                     </div>
-                    <a href="Payment.aspx" class="btn-checkout">
-                        Proceed to Checkout <i class="fa-solid fa-arrow-right ms-1"></i>
-                    </a>
-                </div>
+                </asp:Panel>
+
+                <asp:Panel ID="pnlEmptyCart" runat="server" Visible="false" CssClass="empty-cart-box">
+                    <p>Your shopping cart is empty.</p>
+                    <a href="Tea.aspx" class="btn-shop-now">Explore Tea</a>
+                    <a href="Coffee.aspx" class="btn-shop-now">Explore Coffee</a>
+                </asp:Panel>
 
             </div>
 
         </div>
     </div>
-
-    <!-- Stepper Logic -->
-    <script type="text/javascript">
-function updateCartQty(inputId, change) {
-    var input = document.getElementById(inputId);
-    if (!input) return;
-
-    var val = parseInt(input.value, 10) || 1;
-    val = val + change;
-
-    if (val >= 1 && val <= 99) {
-        input.value = val;
-    }
-        }
-    </script>
 </asp:Content>

@@ -1,59 +1,4 @@
-﻿<%@ Page Title="Update Offer" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" %>
-
-<script runat="server">
-    protected void btnUpdate_Click(object sender, EventArgs e)
-    {
-        try
-        {
-            string title = txtTitle.Text.Trim();
-            string description = txtDescription.Text.Trim();
-            string discount = txtDiscount.Text.Trim();
-            string validFrom = txtValidFrom.Text.Trim();
-            string validTo = txtValidTo.Text.Trim();
-
-            if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(discount))
-            {
-                lblMessage.Text = "Please fill in all required fields (Title & Discount).";
-                lblMessage.CssClass = "form-message text-danger";
-                lblMessage.Visible = true;
-                return;
-            }
-
-            // નવી ઈમેજ અપલોડ થાય તો હેન્ડલ કરવા માટે
-            if (fuImage.HasFile)
-            {
-                string ext = System.IO.Path.GetExtension(fuImage.FileName).ToLower();
-                if (ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp")
-                {
-                    string folderPath = Server.MapPath("~/images/");
-                    if (!System.IO.Directory.Exists(folderPath))
-                    {
-                        System.IO.Directory.CreateDirectory(folderPath);
-                    }
-                    string fileName = System.IO.Path.GetFileName(fuImage.FileName);
-                    fuImage.SaveAs(System.IO.Path.Combine(folderPath, fileName));
-                    hfCurrentImage.Value = fileName;
-                }
-                else
-                {
-                    lblMessage.Text = "Only JPG, JPEG, PNG, and WEBP formats are allowed.";
-                    lblMessage.CssClass = "form-message text-danger";
-                    lblMessage.Visible = true;
-                    return;
-                }
-            }
-
-            // સફળતાપૂર્વક અપડેટ થયા પછી Offers લિસ્ટ પર રીડાયરેક્ટ
-            Response.Redirect("~/Admin/Offers.aspx");
-        }
-        catch (Exception ex)
-        {
-            lblMessage.Text = "An error occurred: " + ex.Message;
-            lblMessage.CssClass = "form-message text-danger";
-            lblMessage.Visible = true;
-        }
-    }
-</script>
+﻿<%@ Page Title="Update Offer" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeFile="Update_offers.aspx.cs" Inherits="TeaMart.Admin.Update_offers" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -146,6 +91,16 @@
         textarea.custom-control {
             min-height: 80px;
             resize: vertical;
+        }
+
+        .category-hint {
+            margin-top: 6px;
+            padding: 8px 11px;
+            background-color: #eef6ff;
+            border: 1px solid #cfe2ff;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #084298;
         }
 
         /* Current Image Preview Panel */
@@ -242,6 +197,12 @@
         html[data-bs-theme="dark"] .current-img-preview {
             border-color: #495057;
         }
+
+        html[data-bs-theme="dark"] .category-hint {
+            background-color: #1e293b;
+            border-color: #334155;
+            color: #93c5fd;
+        }
     </style>
 </asp:Content>
 
@@ -263,14 +224,28 @@
             <div class="form-card-container">
                 <h3 class="form-title">Update Offer</h3>
 
-                <asp:Label ID="lblMessage" runat="server" CssClass="form-message" Visible="false"></asp:Label>
-                <asp:HiddenField ID="hfOfferId" runat="server" Value="1" />
-                <asp:HiddenField ID="hfCurrentImage" runat="server" Value="default-offer.jpg" />
+                <asp:Label ID="lblMessage" runat="server" CssClass="form-message" Visible="false" EnableViewState="false"></asp:Label>
+                <asp:HiddenField ID="hfOfferId" runat="server" />
+                <asp:HiddenField ID="hfOldCategory" runat="server" />
+                <asp:HiddenField ID="hfCurrentImage" runat="server" />
+
+                <!-- Select Category -->
+                <div class="form-group-item">
+                    <label class="field-label">Select Category (Apply Discount To)</label>
+                    <asp:DropDownList ID="ddlCategory" runat="server" CssClass="custom-control" onchange="onUpdateOfferCategoryChange()">
+                        <asp:ListItem Value="Tea" Text="Tea (All Tea Products)"></asp:ListItem>
+                        <asp:ListItem Value="Coffee" Text="Coffee (All Coffee Products)"></asp:ListItem>
+                        <asp:ListItem Value="All" Text="All Products (Both Tea &amp; Coffee)"></asp:ListItem>
+                    </asp:DropDownList>
+                    <div class="category-hint">
+                        Updating this offer will immediately recalculate <strong>New_Price</strong> for all products in the selected category.
+                    </div>
+                </div>
 
                 <!-- Offer Image Upload & Preview -->
                 <div class="form-group-item">
                     <label class="field-label">Offer Image</label>
-                    <asp:FileUpload ID="fuImage" runat="server" CssClass="custom-control" />
+                    <asp:FileUpload ID="fuImage" runat="server" CssClass="custom-control" accept=".jpg,.jpeg,.png,.webp" />
                     
                     <div class="preview-box">
                         <span class="preview-label">Current Image:</span>
@@ -278,7 +253,7 @@
                             ID="imgPreview" 
                             runat="server" 
                             CssClass="current-img-preview" 
-                            ImageUrl="~/images/offer-banner.jpg" 
+                            ImageUrl="~/images/T1.jpg" 
                             onerror="this.src='https://dummyimage.com/120x80/1e293b/fbbf24&text=SALE';" />
                     </div>
                 </div>
@@ -286,37 +261,65 @@
                 <!-- Title -->
                 <div class="form-group-item">
                     <label class="field-label">Title</label>
-                    <asp:TextBox ID="txtTitle" runat="server" CssClass="custom-control" Text="Monsoon Special Blend" placeholder="Enter title"></asp:TextBox>
+                    <asp:TextBox ID="txtTitle" runat="server" CssClass="custom-control" placeholder="Enter title" MaxLength="150"></asp:TextBox>
                 </div>
 
                 <!-- Description -->
                 <div class="form-group-item">
                     <label class="field-label">Description</label>
-                    <asp:TextBox ID="txtDescription" runat="server" TextMode="MultiLine" Rows="3" CssClass="custom-control" Text="Get flat 20% off on all organic green & herbal tea packs." placeholder="Enter description"></asp:TextBox>
+                    <asp:TextBox ID="txtDescription" runat="server" TextMode="MultiLine" Rows="3" CssClass="custom-control" placeholder="Enter description" MaxLength="500"></asp:TextBox>
                 </div>
 
                 <!-- Discount -->
                 <div class="form-group-item">
                     <label class="field-label">Discount (%)</label>
-                    <asp:TextBox ID="txtDiscount" runat="server" CssClass="custom-control" Text="20" placeholder="Enter discount (e.g. 20)"></asp:TextBox>
+                    <asp:TextBox ID="txtDiscount" runat="server" CssClass="custom-control" placeholder="Enter discount percentage (e.g. 20)"></asp:TextBox>
                 </div>
 
                 <!-- Valid From -->
                 <div class="form-group-item">
                     <label class="field-label">Valid From</label>
-                    <asp:TextBox ID="txtValidFrom" runat="server" CssClass="custom-control" Text="01/10/2026" placeholder="DD/MM/YYYY"></asp:TextBox>
+                    <asp:TextBox ID="txtValidFrom" runat="server" TextMode="Date" CssClass="custom-control"></asp:TextBox>
                 </div>
 
                 <!-- Valid To -->
                 <div class="form-group-item">
                     <label class="field-label">Valid To</label>
-                    <asp:TextBox ID="txtValidTo" runat="server" CssClass="custom-control" Text="31/10/2026" placeholder="DD/MM/YYYY"></asp:TextBox>
+                    <asp:TextBox ID="txtValidTo" runat="server" TextMode="Date" CssClass="custom-control"></asp:TextBox>
+                </div>
+
+                <!-- Button Text -->
+                <div class="form-group-item">
+                    <label class="field-label">Button Text</label>
+                    <asp:TextBox ID="txtButtonText" runat="server" CssClass="custom-control" placeholder="e.g. SHOP NOW"></asp:TextBox>
+                </div>
+
+                <!-- Redirect URL -->
+                <div class="form-group-item">
+                    <label class="field-label">Redirect Page URL</label>
+                    <asp:TextBox ID="txtRedirectUrl" runat="server" CssClass="custom-control" placeholder="e.g. ~/User/Tea.aspx"></asp:TextBox>
                 </div>
 
                 <!-- Submit Button -->
-                <asp:Button ID="btnUpdate" runat="server" Text="Update Offer" CssClass="btn-submit-main" CausesValidation="false" OnClick="btnUpdate_Click" />
+                <asp:Button ID="btnUpdate" runat="server" Text="Update Offer &amp; Apply Discount" CssClass="btn-submit-main" CausesValidation="false" OnClick="btnUpdate_Click" />
             </div>
         </div>
 
     </div>
+
+    <script type="text/javascript">
+        function onUpdateOfferCategoryChange() {
+            var ddl = document.getElementById('<%= ddlCategory.ClientID %>');
+    var urlInput = document.getElementById('<%= txtRedirectUrl.ClientID %>');
+    if (!ddl || !urlInput) return;
+
+    if (ddl.value === "Tea") {
+        urlInput.value = "~/User/Tea.aspx";
+    } else if (ddl.value === "Coffee") {
+        urlInput.value = "~/User/Coffee.aspx";
+    } else {
+        urlInput.value = "~/User/Home.aspx";
+    }
+}
+</script>
 </asp:Content>

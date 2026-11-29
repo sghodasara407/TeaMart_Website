@@ -1,9 +1,6 @@
-﻿<%@ Page Title="Contact Us - TeaMart" Language="C#" MasterPageFile="~/User/Site1.Master" AutoEventWireup="true" %>
+﻿<%@ Page Title="Contact Us - TeaMart" Language="C#" MasterPageFile="~/User/Site1.Master" AutoEventWireup="true" CodeBehind="Contact.aspx.cs" Inherits="TeaMart.User.Contact" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-
     <style>
         .contact-page-bg {
             background-color: #faf9f5;
@@ -18,7 +15,6 @@
             padding: 0 20px;
         }
 
-        /* Centered Header */
         .contact-header {
             text-align: center;
             margin-bottom: 50px;
@@ -38,7 +34,6 @@
             margin: 0;
         }
 
-        /* 2-Column Responsive Grid */
         .contact-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -46,7 +41,6 @@
             align-items: stretch;
         }
 
-        /* Left Image Box */
         .contact-img-card {
             background-color: #ffffff;
             border-radius: 18px;
@@ -65,7 +59,6 @@
             display: block;
         }
 
-        /* Right Form Card */
         .contact-form-card {
             background-color: #ffffff;
             border-radius: 18px;
@@ -97,7 +90,6 @@
             margin-bottom: 6px;
         }
 
-        /* Form Inputs */
         .custom-input {
             width: 100%;
             box-sizing: border-box;
@@ -128,7 +120,6 @@
             min-height: 120px;
         }
 
-        /* Send Message Button */
         .btn-send-message {
             background-color: #143823;
             color: #ffffff !important;
@@ -160,7 +151,27 @@
             font-weight: 500;
         }
 
-        /* Responsive */
+        .status-msg {
+            display: block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .status-success {
+            background-color: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-error {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
         @media (max-width: 900px) {
             .contact-grid {
                 grid-template-columns: 1fr;
@@ -187,27 +198,24 @@
     <div class="contact-page-bg">
         <div class="contact-container">
 
-            <!-- Header -->
             <div class="contact-header">
                 <h1>Contact Us</h1>
                 <p>Have any questions? We're here to help!</p>
             </div>
 
-            <!-- Content Grid -->
             <div class="contact-grid">
 
-                <!-- Left: Image Card -->
                 <div class="contact-img-card">
                     <img src='<%= ResolveUrl("~/images/T3.jpg") %>' 
                          alt="Contact Us TeaMart" 
                          onerror="this.src='/images/T3.jpg';" />
                 </div>
 
-                <!-- Right: Contact Form -->
                 <div class="contact-form-card">
                     <h2 class="form-title">Get in Touch</h2>
 
-                    <!-- Full Name -->
+                    <asp:Label ID="lblStatus" runat="server" Visible="false"></asp:Label>
+
                     <div class="form-group">
                         <label class="field-label">Full Name</label>
                         <asp:TextBox ID="txtName" runat="server"
@@ -224,7 +232,6 @@
                         </asp:RequiredFieldValidator>
                     </div>
 
-                    <!-- Email Address -->
                     <div class="form-group">
                         <label class="field-label">Email Address</label>
                         <asp:TextBox ID="txtEmail" runat="server"
@@ -243,47 +250,3 @@
                         <asp:RegularExpressionValidator
                             ID="revEmail"
                             runat="server"
-                            ControlToValidate="txtEmail"
-                            ValidationExpression="^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$"
-                            ErrorMessage="Enter a valid email address"
-                            CssClass="text-danger-sm"
-                            Display="Dynamic">
-                        </asp:RegularExpressionValidator>
-                    </div>
-
-                    <!-- Message -->
-                    <div class="form-group">
-                        <label class="field-label">Your Message</label>
-                        <asp:TextBox ID="txtMessage" runat="server"
-                            TextMode="MultiLine"
-                            Rows="4"
-                            CssClass="custom-input"
-                            placeholder="How can we assist you today?">
-                        </asp:TextBox>
-                        <asp:RequiredFieldValidator
-                            ID="rfvMessage"
-                            runat="server"
-                            ControlToValidate="txtMessage"
-                            ErrorMessage="Enter your message"
-                            CssClass="text-danger-sm"
-                            Display="Dynamic">
-                        </asp:RequiredFieldValidator>
-                    </div>
-
-                    <!-- Submit Button -->
-                    <div>
-                        <asp:Button
-                            ID="btnSendMessage"
-                            runat="server"
-                            Text="Send Message  ❯"
-                            CssClass="btn-send-message"
-                            CausesValidation="true" />
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-</asp:Content>

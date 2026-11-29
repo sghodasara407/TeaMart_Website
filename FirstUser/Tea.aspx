@@ -1,9 +1,6 @@
-﻿<%@ Page Title="Tea Collection - TeaMart" Language="C#" MasterPageFile="~/FirstUser/Site.Master" AutoEventWireup="true" CodeBehind="Tea.aspx.cs" Inherits="TeaMart.Tea" %>
-
+﻿<%@ Page Title="Tea Collection - TeaMart" Language="C#" MasterPageFile="~/FirstUser/Site.Master" AutoEventWireup="true" CodeFile="Tea.aspx.cs" Inherits="TeaMart.FirstUser.Tea" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
     <style>
         .tea-page-wrapper {
@@ -92,6 +89,11 @@
             box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
         }
 
+        .badge-out {
+            background-color: #ef4444;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
+        }
+
         /* Card Content Body */
         .tea-card-content {
             padding: 22px 22px 20px 22px;
@@ -105,6 +107,7 @@
             display: flex;
             gap: 6px;
             margin-bottom: 12px;
+            flex-wrap: wrap;
         }
 
         .tag-pill {
@@ -140,10 +143,21 @@
             align-items: center;
         }
 
+        .price-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
         .item-price {
             font-size: 18px;
             font-weight: 800;
             color: #0f172a;
+        }
+
+        .old-price {
+            font-size: 12px;
+            color: #94a3b8;
+            text-decoration: line-through;
         }
 
         .controls-group {
@@ -218,11 +232,27 @@
                 background-color: #0d2617;
             }
 
+            .btn-cart-add:disabled {
+                background-color: #94a3b8;
+                cursor: not-allowed;
+            }
+
             .btn-cart-add i {
                 font-size: 11.5px;
             }
 
-        /* Message Box */
+        /* Empty & Status Messages */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #eef0f2;
+            color: #64748b;
+            font-size: 15px;
+        }
+
         #teaMessage {
             display: none;
             max-width: 1200px;
@@ -265,182 +295,64 @@
             <p>Curated selections for the discerning palate.</p>
         </div>
 
-        <!-- Cards Grid -->
+        <!-- Dynamic Cards Grid -->
         <div class="cards-grid">
 
-            <!-- Card 1: Assam CTC Black Tea -->
-            <div class="tea-card">
-                <div class="tea-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/T1.jpg") %>' alt="Assam CTC Black Tea" onerror="this.src='/images/T1.jpg';" />
-                    <span class="card-badge">Organic</span>
-                </div>
-                <div class="tea-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Robust</span>
-                        <span class="tag-pill">Malty</span>
-                    </div>
-                    <h3 class="tea-item-title">Assam CTC Black Tea</h3>
-                    <p class="tea-item-desc">A strong, full-bodied black tea from the Brahmaputra Valley, known for its rich color and aroma.</p>
-                    <div class="tea-footer-row">
-                        <span class="item-price">&#8377;24.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('qty1')">-</button>
-                                <input type="text" id="qty1" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('qty1')">+</button>
-                            </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Assam CTC Black Tea', 24, 'qty1')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
+            <asp:Repeater ID="rptTeaCollection" runat="server">
+                <ItemTemplate>
+                    <div class="tea-card">
+                        <div class="tea-img-wrap">
+                            <img src='<%# GetImageUrl(Eval("Image")) %>'
+                                 alt='<%#: Eval("Name") %>'
+                                 onerror="this.onerror=null;this.src='/images/T1.jpg';" />
+                            <span class='<%# IsInStock(Eval("qty")) ? "card-badge" : "card-badge badge-out" %>'>
+                                <%# IsInStock(Eval("qty")) ? "Fresh" : "Out of Stock" %>
+                            </span>
                         </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Card 2: Darjeeling First Flush -->
-            <div class="tea-card">
-                <div class="tea-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/T2.jpg") %>' alt="Darjeeling First Flush" onerror="this.src='/images/T2.jpg';" />
-                    <span class="card-badge">Fresh</span>
-                </div>
-                <div class="tea-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Floral</span>
-                        <span class="tag-pill">Delicate</span>
-                    </div>
-                    <h3 class="tea-item-title">Darjeeling First Flush</h3>
-                    <p class="tea-item-desc">The 'Champagne of Teas'. This early spring harvest offers delicate floral notes and a light amber liquor.</p>
-                    <div class="tea-footer-row">
-                        <span class="item-price">&#8377;28.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('qty2')">-</button>
-                                <input type="text" id="qty2" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('qty2')">+</button>
+                        <div class="tea-card-content">
+                            <div class="tags-list">
+                                <span class="tag-pill">Premium</span>
+                                <asp:PlaceHolder runat="server" Visible='<%# HasRating(Eval("Ratings")) %>'>
+                                    <span class="tag-pill">&#9733; <%# Eval("Ratings") %>/5</span>
+                                </asp:PlaceHolder>
                             </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Darjeeling First Flush', 28, 'qty2')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Card 3: Authentic Masala Chai -->
-            <div class="tea-card">
-                <div class="tea-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/T3.jpg") %>' alt="Authentic Masala Chai" onerror="this.src='/images/T3.jpg';" />
-                    <span class="card-badge">Spiced</span>
-                </div>
-                <div class="tea-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Spicy</span>
-                        <span class="tag-pill">Aromatic</span>
-                    </div>
-                    <h3 class="tea-item-title">Authentic Masala Chai</h3>
-                    <p class="tea-item-desc">A fragrant blend of premium Assam black tea infused with hand-crushed green cardamom and spices.</p>
-                    <div class="tea-footer-row">
-                        <span class="item-price">&#8377;18.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('qty3')">-</button>
-                                <input type="text" id="qty3" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('qty3')">+</button>
-                            </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Authentic Masala Chai', 18, 'qty3')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            <h3 class="tea-item-title"><%#: Eval("Name") %></h3>
+                            <p class="tea-item-desc"><%#: Eval("Description") %></p>
 
-            <!-- Card 4: Kashmiri Kahwa -->
-            <div class="tea-card">
-                <div class="tea-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/T4.jpg") %>' alt="Kashmiri Kahwa" onerror="this.src='/images/T4.jpg';" />
-                    <span class="card-badge">Premium</span>
-                </div>
-                <div class="tea-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Fragrant</span>
-                        <span class="tag-pill">Green</span>
-                    </div>
-                    <h3 class="tea-item-title">Kashmiri Kahwa</h3>
-                    <p class="tea-item-desc">A fragrant Himalayan green tea blend with saffron, almonds, cinnamon, and whole green cardamom.</p>
-                    <div class="tea-footer-row">
-                        <span class="item-price">&#8377;32.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('qty4')">-</button>
-                                <input type="text" id="qty4" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('qty4')">+</button>
-                            </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Kashmiri Kahwa', 32, 'qty4')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            <div class="tea-footer-row">
+                                <div class="price-wrap">
+                                    <span class="item-price">&#8377;<%# GetDisplayPrice(Eval("Price"), Eval("New_Price")) %></span>
+                                    <asp:PlaceHolder runat="server" Visible='<%# HasDiscount(Eval("Price"), Eval("New_Price")) %>'>
+                                        <span class="old-price">&#8377;<%# FormatAmount(Eval("Price")) %></span>
+                                    </asp:PlaceHolder>
+                                </div>
 
-            <!-- Card 5: Nilgiri Black Tea -->
-            <div class="tea-card">
-                <div class="tea-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/T1.jpg") %>' alt="Nilgiri Black Tea" onerror="this.src='/images/T1.jpg';" />
-                    <span class="card-badge">Brisk</span>
-                </div>
-                <div class="tea-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Classic</span>
-                        <span class="tag-pill">Black</span>
-                    </div>
-                    <h3 class="tea-item-title">Nilgiri Black Tea</h3>
-                    <p class="tea-item-desc">Exquisite, brisk black tea from the Blue Mountains of South India with citrus undertones.</p>
-                    <div class="tea-footer-row">
-                        <span class="item-price">&#8377;26.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('qty5')">-</button>
-                                <input type="text" id="qty5" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('qty5')">+</button>
+                                <div class="controls-group">
+                                    <div class="stepper-box">
+                                        <button type="button" class="stepper-btn" onclick="decreaseQty('qty_<%# Eval("Id") %>')">-</button>
+                                        <input type="text" id='qty_<%# Eval("Id") %>' class="stepper-input" value="1" readonly />
+                                        <button type="button" class="stepper-btn" onclick="increaseQty('qty_<%# Eval("Id") %>', <%# GetMaxQty(Eval("qty")) %>)">+</button>
+                                    </div>
+                                    <button type="button"
+                                            class="btn-cart-add"
+                                            <%# IsInStock(Eval("qty")) ? "" : "disabled='disabled'" %>
+                                            onclick="addToCart('<%# EscapeJs(Eval("Name")) %>', <%# GetNumericPrice(Eval("Price"), Eval("New_Price")) %>, 'qty_<%# Eval("Id") %>')">
+                                        <i class="fa-solid fa-basket-shopping"></i>Add
+                                    </button>
+                                </div>
                             </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Nilgiri Black Tea', 26, 'qty5')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
                         </div>
                     </div>
-                </div>
-            </div>
+                </ItemTemplate>
+            </asp:Repeater>
 
-            <!-- Card 6: Earl Grey -->
-            <div class="tea-card">
-                <div class="tea-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/T2.jpg") %>' alt="Earl Grey" onerror="this.src='/images/T2.jpg';" />
-                    <span class="card-badge">Citrus</span>
+            <asp:PlaceHolder ID="phNoTea" runat="server" Visible="false">
+                <div class="empty-state">
+                    <asp:Label ID="lblStatus" runat="server" Text="No tea products available right now." />
                 </div>
-                <div class="tea-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Bergamot</span>
-                        <span class="tag-pill">Aromatic</span>
-                    </div>
-                    <h3 class="tea-item-title">Earl Grey</h3>
-                    <p class="tea-item-desc">Classic black tea infused with the refreshing and distinct citrusy aroma of pure cold-pressed bergamot.</p>
-                    <div class="tea-footer-row">
-                        <span class="item-price">&#8377;22.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('qty6')">-</button>
-                                <input type="text" id="qty6" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('qty6')">+</button>
-                            </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Earl Grey', 22, 'qty6')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </asp:PlaceHolder>
 
         </div>
 
@@ -451,12 +363,13 @@
 
     <!-- Stepper & Add to Cart JavaScript -->
     <script type="text/javascript">
-function increaseQty(qtyId) {
+function increaseQty(qtyId, maxQty) {
     var qtyElement = document.getElementById(qtyId);
     if (!qtyElement) return;
 
+    var limit = maxQty > 0 ? maxQty : 99;
     var qty = parseInt(qtyElement.value, 10) || 1;
-    if (qty < 99) {
+    if (qty < limit) {
         qtyElement.value = qty + 1;
     }
 }

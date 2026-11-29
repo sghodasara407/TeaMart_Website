@@ -1,5 +1,4 @@
-﻿<%@ Page Title="Orders" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" %>
-
+﻿<%@ Page Title="Orders" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeBehind="Orders.aspx.cs" Inherits="TeaMart.Admin.Orders" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
         .orders-wrapper {
@@ -52,14 +51,19 @@
             color: #1c222b;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            white-space: nowrap;
         }
 
         .orders-table tbody tr {
             border-bottom: 1px solid #f8f9fa;
         }
 
+        .orders-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
         .orders-table td {
-            padding: 20px 14px;
+            padding: 18px 14px;
             font-size: 13px;
             color: #333d4b;
             vertical-align: middle;
@@ -68,19 +72,27 @@
         .orders-table td.col-id {
             font-weight: 700;
             color: #1c222b;
+            white-space: nowrap;
         }
 
         /* Status Colors */
         .status-pending {
-            color: #f87171;
-            font-weight: 500;
+            color: #ef4444;
+            font-weight: 600;
             font-size: 13px;
         }
 
         .status-completed {
             color: #16a34a;
-            font-weight: 500;
+            font-weight: 600;
             font-size: 13px;
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 30px 14px !important;
+            color: #8c97a7;
+            font-size: 13.5px;
         }
 
         /* Dark Theme Support */
@@ -106,6 +118,9 @@
         html[data-bs-theme="dark"] .orders-table td.col-id {
             color: #f8fafc;
         }
+        html[data-bs-theme="dark"] .orders-table tbody tr:hover {
+            background-color: #32383e;
+        }
     </style>
 </asp:Content>
 
@@ -113,29 +128,53 @@
     <div class="orders-wrapper">
         <div class="orders-card">
             <h2 class="orders-title">Orders</h2>
-            <p class="orders-subtitle">Here is the all orders of footware items.</p>
+            <p class="orders-subtitle">Here are all the orders from TeaMart customers.</p>
+
+            <asp:Label ID="lblError" runat="server" Visible="false" CssClass="d-block mb-3 text-danger fw-bold" Font-Size="13px" />
 
             <div class="orders-table-responsive">
                 <table class="orders-table">
                     <thead>
                         <tr>
-                            <th style="width: 7%;">#</th>
-                            <th style="width: 25%;">PRODUCTS</th>
-                            <th style="width: 20%;">QUANTITY</th>
-                            <th style="width: 18%;">PRICE</th>
-                            <th style="width: 18%;">TOTAL</th>
-                            <th style="width: 12%;">STATUS</th>
+                            <th>#</th>
+                            <th>EMAIL</th>
+                            <th>ADDRESS</th>
+                            <th>PINCODE</th>
+                            <th>PRODUCTS</th>
+                            <th>QUANTITY</th>
+                            <th>PRICE</th>
+                            <th>TOTAL</th>
+                            <th>DATE</th>
+                            <th>STATUS</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="col-id">28</td>
-                            <td>Mango</td>
-                            <td>2</td>
-                            <td>300</td>
-                            <td>300.00</td>
-                            <td><span class="status-pending">Pending</span></td>
-                        </tr>
+                        <asp:Repeater ID="rptOrders" runat="server">
+                            <ItemTemplate>
+                                <tr>
+                                    <td class="col-id"><%# Eval("id") %></td>
+                                    <td><%#: Eval("email") %></td>
+                                    <td><%#: Eval("address") %></td>
+                                    <td><%#: Eval("pincode") %></td>
+                                    <td><%#: Eval("products_name") %></td>
+                                    <td><%#: Eval("quantity") %></td>
+                                    <td><%#: Eval("price") %></td>
+                                    <td>&#8377;<%# FormatAmount(Eval("total_payment")) %></td>
+                                    <td><%# FormatDate(Eval("created_at")) %></td>
+                                    <td>
+                                        <span class='<%# GetStatusClass(Eval("status")) %>'>
+                                            <%#: GetStatusText(Eval("status")) %>
+                                        </span>
+                                    </td>
+                                </tr>
+                            </ItemTemplate>
+                        </asp:Repeater>
+
+                        <asp:PlaceHolder ID="phEmpty" runat="server" Visible="false">
+                            <tr>
+                                <td colspan="10" class="empty-row">No orders found.</td>
+                            </tr>
+                        </asp:PlaceHolder>
                     </tbody>
                 </table>
             </div>

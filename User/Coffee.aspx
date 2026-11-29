@@ -1,9 +1,6 @@
-﻿<%@ Page Title="Coffee Collection - TeaMart" Language="C#" MasterPageFile="~/User/Site1.Master" AutoEventWireup="true" %>
+﻿<%@ Page Title="Coffee Collection - TeaMart" Language="C#" MasterPageFile="~/User/Site1.Master" AutoEventWireup="true" CodeFile="Coffee.aspx.cs" Inherits="TeaMart.User.Coffee" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-
     <style>
         .coffee-page-wrapper {
             background-color: #fcfcfc;
@@ -12,28 +9,48 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
-        /* Top Header */
         .collection-header {
             text-align: center;
             margin-bottom: 40px;
         }
 
-        .collection-header h1 {
-            font-size: 32px;
-            font-weight: 800;
-            color: #174226;
-            margin: 0 0 8px 0;
-            letter-spacing: -0.3px;
+            .collection-header h1 {
+                font-size: 32px;
+                font-weight: 800;
+                color: #174226;
+                margin: 0 0 8px 0;
+                letter-spacing: -0.3px;
+            }
+
+            .collection-header p {
+                font-size: 13px;
+                color: #64748b;
+                margin: 0;
+                font-weight: 400;
+            }
+
+        .status-banner {
+            display: block;
+            max-width: 1160px;
+            margin: 0 auto 24px auto;
+            padding: 13px 18px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
         }
 
-        .collection-header p {
-            font-size: 13px;
-            color: #64748b;
-            margin: 0;
-            font-weight: 400;
+        .status-success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
         }
 
-        /* 3-Column Grid Container */
+        .status-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
         .cards-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -43,7 +60,6 @@
             padding: 0 20px;
         }
 
-        /* Product Card */
         .coffee-card {
             background: #ffffff;
             border-radius: 14px;
@@ -55,12 +71,11 @@
             transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .coffee-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.07);
-        }
+            .coffee-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 10px 22px rgba(0, 0, 0, 0.07);
+            }
 
-        /* Image Box */
         .coffee-img-wrap {
             position: relative;
             width: 100%;
@@ -69,14 +84,13 @@
             overflow: hidden;
         }
 
-        .coffee-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
+            .coffee-img-wrap img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
 
-        /* Top-Right Badge */
         .card-badge {
             position: absolute;
             top: 14px;
@@ -91,7 +105,25 @@
             box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
         }
 
-        /* Card Content Body */
+        .badge-out {
+            background-color: #ef4444;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
+        }
+
+        .offer-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background-color: #dc2626;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+        }
+
         .coffee-card-content {
             padding: 22px 22px 20px 22px;
             display: flex;
@@ -99,11 +131,11 @@
             flex: 1;
         }
 
-        /* Tags Row */
         .tags-list {
             display: flex;
             gap: 6px;
             margin-bottom: 12px;
+            flex-wrap: wrap;
         }
 
         .tag-pill {
@@ -115,12 +147,30 @@
             border-radius: 4px;
         }
 
-        /* Title & Description */
         .coffee-item-title {
             font-size: 16px;
             font-weight: 700;
             color: #1e293b;
-            margin: 0 0 8px 0;
+            margin: 0 0 6px 0;
+        }
+
+        .product-rating-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0 0 10px 0;
+        }
+
+        .rating-stars {
+            font-size: 14px;
+            line-height: 1;
+            letter-spacing: 1px;
+        }
+
+        .rating-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
         }
 
         .coffee-item-desc {
@@ -131,12 +181,16 @@
             min-height: 36px;
         }
 
-        /* Bottom Action Bar */
         .coffee-footer-row {
             margin-top: auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
+        }
+
+        .price-wrap {
+            display: flex;
+            flex-direction: column;
         }
 
         .item-price {
@@ -145,13 +199,18 @@
             color: #0f172a;
         }
 
+        .old-price {
+            font-size: 12px;
+            color: #94a3b8;
+            text-decoration: line-through;
+        }
+
         .controls-group {
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
-        /* Quantity Box */
         .stepper-box {
             display: flex;
             align-items: center;
@@ -165,10 +224,10 @@
         .stepper-btn {
             background: transparent;
             border: none;
-            color: #94a3b8;
-            font-size: 13px;
-            font-weight: 600;
-            width: 26px;
+            color: #475569;
+            font-size: 15px;
+            font-weight: 700;
+            width: 28px;
             height: 100%;
             cursor: pointer;
             display: flex;
@@ -176,18 +235,19 @@
             justify-content: center;
             transition: background 0.15s, color 0.15s;
             padding: 0;
+            user-select: none;
         }
 
-        .stepper-btn:hover {
-            background-color: #f1f5f9;
-            color: #334155;
-        }
+            .stepper-btn:hover {
+                background-color: #f1f5f9;
+                color: #0f172a;
+            }
 
         .stepper-input {
-            width: 28px;
+            width: 30px;
             text-align: center;
             border: none;
-            font-size: 12.5px;
+            font-size: 13px;
             font-weight: 700;
             color: #1e293b;
             outline: none;
@@ -195,7 +255,6 @@
             padding: 0;
         }
 
-        /* Add to Cart Button */
         .btn-cart-add {
             background-color: #143823;
             color: #ffffff !important;
@@ -213,29 +272,31 @@
             text-decoration: none;
         }
 
-        .btn-cart-add:hover {
-            background-color: #0d2617;
+            .btn-cart-add:hover {
+                background-color: #0d2617;
+            }
+
+            .btn-cart-add.disabled-btn {
+                background-color: #94a3b8;
+                pointer-events: none;
+                cursor: not-allowed;
+            }
+
+            .btn-cart-add i {
+                font-size: 11.5px;
+            }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #eef0f2;
+            color: #64748b;
+            font-size: 15px;
         }
 
-        .btn-cart-add i {
-            font-size: 11.5px;
-        }
-
-        /* Message Box */
-        #coffeeMessage {
-            display: none;
-            max-width: 1200px;
-            margin: 25px auto 0;
-            padding: 14px 20px;
-            border-radius: 8px;
-            background-color: #d1fae5;
-            color: #065f46;
-            border: 1px solid #a7f3d0;
-            font-size: 13.5px;
-            font-weight: 600;
-        }
-
-        /* Responsive Layout */
         @media (max-width: 992px) {
             .cards-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -247,6 +308,7 @@
                 grid-template-columns: 1fr;
                 gap: 20px;
             }
+
             .coffee-img-wrap {
                 height: 210px;
             }
@@ -256,176 +318,109 @@
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <div class="coffee-page-wrapper">
-        
-        <!-- Header -->
+
         <div class="collection-header">
             <h1>Coffee Collection</h1>
             <p>Artisanal blends for the perfect morning ritual.</p>
         </div>
 
-        <!-- Cards Grid -->
+        <asp:Label ID="lblCartAlert" runat="server" Visible="false" EnableViewState="false" />
+
         <div class="cards-grid">
 
-            <!-- Card 1: Dark Roast Whole Bean -->
-            <div class="coffee-card">
-                <div class="coffee-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/C1.jpg") %>' alt="Dark Roast Whole Bean" onerror="this.src='/images/C1.jpg';" />
-                    <span class="card-badge">Organic</span>
-                </div>
-                <div class="coffee-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Bold</span>
-                        <span class="tag-pill">Chocolate</span>
-                    </div>
-                    <h3 class="coffee-item-title">Dark Roast Whole Bean</h3>
-                    <p class="coffee-item-desc">Rich, oily beans with notes of dark chocolate and toasted nuts.</p>
-                    <div class="coffee-footer-row">
-                        <span class="item-price">&#8377;18.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('c_qty1')">-</button>
-                                <input type="text" id="c_qty1" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('c_qty1')">+</button>
-                            </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Dark Roast Whole Bean', 18.00, 'c_qty1')">
-                                <i class="fa-solid fa-basket-shopping"></i> Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <asp:Repeater ID="rptCoffee" runat="server" OnItemCommand="rptCoffee_ItemCommand">
+                <ItemTemplate>
+                    <div class="coffee-card">
+                        <div class="coffee-img-wrap">
+                            <img src='<%# GetImageUrl(Eval("ImageUrl")) %>'
+                                alt='<%#: Eval("Name") %>'
+                                onerror="this.onerror=null;this.src='/images/C1.jpg';" />
 
-            <!-- Card 2: Green Coffee Beans -->
-            <div class="coffee-card">
-                <div class="coffee-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/C2.jpg") %>' alt="Green Coffee Beans" onerror="this.src='/images/C2.jpg';" />
-                    <span class="card-badge">Raw</span>
-                </div>
-                <div class="coffee-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Natural</span>
-                        <span class="tag-pill">Unroasted</span>
-                    </div>
-                    <h3 class="coffee-item-title">Green Coffee Beans</h3>
-                    <p class="coffee-item-desc">Premium unroasted beans, pale green and textured, perfect for home roasting enthusiasts.</p>
-                    <div class="coffee-footer-row">
-                        <span class="item-price">&#8377;14.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('c_qty2')">-</button>
-                                <input type="text" id="c_qty2" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('c_qty2')">+</button>
-                            </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Green Coffee Beans', 14.00, 'c_qty2')">
-                                <i class="fa-solid fa-basket-shopping"></i> Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            <asp:PlaceHolder runat="server" Visible='<%# HasDiscount(Eval("Price"), Eval("New_Price")) %>'>
+                                <span class="offer-badge"><%# GetDiscountPercent(Eval("Price"), Eval("New_Price")) %>% OFF</span>
+                            </asp:PlaceHolder>
 
-            <!-- Card 3: Light Roast Beans -->
-            <div class="coffee-card">
-                <div class="coffee-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/C2.jpg") %>' alt="Light Roast Beans" onerror="this.src='/images/C2.jpg';" />
-                    <span class="card-badge">Bright</span>
-                </div>
-                <div class="coffee-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Floral</span>
-                        <span class="tag-pill">Fruity</span>
-                    </div>
-                    <h3 class="coffee-item-title">Light Roast Beans</h3>
-                    <p class="coffee-item-desc">Bright and acidic with floral notes, highlighting the unique origin characteristics.</p>
-                    <div class="coffee-footer-row">
-                        <span class="item-price">&#8377;16.50</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('c_qty3')">-</button>
-                                <input type="text" id="c_qty3" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('c_qty3')">+</button>
-                            </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Light Roast Beans', 16.50, 'c_qty3')">
-                                <i class="fa-solid fa-basket-shopping"></i> Add
-                            </button>
+                            <span class='<%# IsInStock(Eval("Quantity")) ? "card-badge" : "card-badge badge-out" %>'>
+                                <%# IsInStock(Eval("Quantity")) ? "Fresh" : "Out of Stock" %>
+                            </span>
                         </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Card 4: Medium Roast Beans -->
-            <div class="coffee-card">
-                <div class="coffee-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/C1.jpg") %>' alt="Medium Roast Beans" onerror="this.src='/images/C1.jpg';" />
-                    <span class="card-badge">Classic</span>
-                </div>
-                <div class="coffee-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Caramel</span>
-                        <span class="tag-pill">Balanced</span>
-                    </div>
-                    <h3 class="coffee-item-title">Medium Roast Beans</h3>
-                    <p class="coffee-item-desc">Balanced body and acidity with a light sheen and notes of caramel and toasted nuts.</p>
-                    <div class="coffee-footer-row">
-                        <span class="item-price">&#8377;16.50</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('c_qty4')">-</button>
-                                <input type="text" id="c_qty4" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('c_qty4')">+</button>
+                        <div class="coffee-card-content">
+                            <div class="tags-list">
+                                <asp:Repeater ID="rptTags" runat="server" DataSource='<%# GetTags(Eval("Tag")) %>'>
+                                    <ItemTemplate>
+                                        <span class="tag-pill"><%#: Container.DataItem %></span>
+                                    </ItemTemplate>
+                                </asp:Repeater>
                             </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Medium Roast Beans', 16.50, 'c_qty4')">
-                                <i class="fa-solid fa-basket-shopping"></i> Add
-                            </button>
+
+                            <h3 class="coffee-item-title"><%#: Eval("Name") %></h3>
+
+                            <div class="product-rating-row">
+                                <span class="rating-stars"><%# GetRatingStarsHtml(Eval("AvgRating")) %></span>
+                                <span class="rating-text"><%# GetRatingText(Eval("AvgRating"), Eval("TotalReviews")) %></span>
+                            </div>
+
+                            <p class="coffee-item-desc"><%#: Eval("Description") %></p>
+
+                            <div class="coffee-footer-row">
+                                <div class="price-wrap">
+                                    <span class="item-price">&#8377;<%# GetDisplayPrice(Eval("Price"), Eval("New_Price")) %></span>
+                                    <asp:PlaceHolder runat="server" Visible='<%# HasDiscount(Eval("Price"), Eval("New_Price")) %>'>
+                                        <span class="old-price">&#8377;<%# FormatAmount(Eval("Price")) %></span>
+                                    </asp:PlaceHolder>
+                                </div>
+
+                                <div class="controls-group">
+                                    <div class="stepper-box">
+                                        <button type="button" class="stepper-btn" onclick="changeCoffeeQty('<%# Container.ItemIndex %>', -1, <%# GetMaxQty(Eval("Quantity")) %>)">-</button>
+                                        <asp:TextBox ID="txtQty" runat="server" Text="1" CssClass="stepper-input" />
+                                        <button type="button" class="stepper-btn" onclick="changeCoffeeQty('<%# Container.ItemIndex %>', 1, <%# GetMaxQty(Eval("Quantity")) %>)">+</button>
+                                    </div>
+
+                                    <asp:LinkButton ID="btnAddToCart"
+                                        runat="server"
+                                        CommandName="AddToCart"
+                                        CommandArgument='<%# Eval("Id") %>'
+                                        Enabled='<%# IsInStock(Eval("Quantity")) %>'
+                                        CssClass='<%# IsInStock(Eval("Quantity")) ? "btn-cart-add" : "btn-cart-add disabled-btn" %>'>
+                                        <i class="fa-solid fa-basket-shopping"></i> Add
+                                    </asp:LinkButton>
+                                </div>
+                            </div>
                         </div>
                     </div>
+                </ItemTemplate>
+            </asp:Repeater>
+
+            <asp:PlaceHolder ID="phNoData" runat="server" Visible="false">
+                <div class="empty-state">
+                    <asp:Label ID="lblStatus" runat="server" Text="No coffee products available right now." />
                 </div>
-            </div>
+            </asp:PlaceHolder>
 
         </div>
 
-        <!-- Add to Cart Message -->
-        <div id="coffeeMessage" role="alert"></div>
-
     </div>
 
-    <!-- Stepper & Add to Cart JavaScript -->
     <script type="text/javascript">
-function increaseQty(qtyId) {
-    var qtyElement = document.getElementById(qtyId);
-    if (!qtyElement) return;
+function changeCoffeeQty(index, delta, stockQty) {
+    var inputs = document.querySelectorAll(".coffee-card .stepper-input");
+    var qtyInput = inputs[parseInt(index, 10)];
+    if (!qtyInput) return;
 
-    var qty = parseInt(qtyElement.value, 10) || 1;
-    if (qty < 99) {
-        qtyElement.value = qty + 1;
+    var currentQty = parseInt(qtyInput.value, 10);
+    if (isNaN(currentQty) || currentQty < 1) {
+        currentQty = 1;
     }
+
+    var maxLimit = (typeof stockQty === "number" && stockQty > 1) ? stockQty : 99;
+    var newQty = currentQty + delta;
+
+    if (newQty < 1) newQty = 1;
+    if (newQty > maxLimit) newQty = maxLimit;
+
+    qtyInput.value = newQty;
 }
-
-function decreaseQty(qtyId) {
-    var qtyElement = document.getElementById(qtyId);
-    if (!qtyElement) return;
-
-    var qty = parseInt(qtyElement.value, 10) || 1;
-    if (qty > 1) {
-        qtyElement.value = qty - 1;
-    }
-}
-
-function addToCart(name, price, qtyId) {
-    var qtyElement = document.getElementById(qtyId);
-    var messageElement = document.getElementById("coffeeMessage");
-    if (!qtyElement || !messageElement) return;
-
-    var quantity = parseInt(qtyElement.value, 10) || 1;
-    var total = price * quantity;
-
-    messageElement.textContent = name + " - " + quantity + " pack(s) added. Total: ₹" + total.toFixed(2);
-    messageElement.style.display = "block";
-
-    messageElement.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest"
-    });
-        }
-    </script>
+</script>
 </asp:Content>

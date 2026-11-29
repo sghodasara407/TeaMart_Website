@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Offers" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" %>
+﻿<%@ Page Title="Offers" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeBehind="Offers.aspx.cs" Inherits="TeaMart.Admin.Offers" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -168,7 +168,7 @@
         <!-- Main Card -->
         <div class="offers-card">
             <h2 class="offers-title">Offers</h2>
-            <p class="offers-subtitle">Here is all available Offers on footwears!!</p>
+            <p class="offers-subtitle">Here is all available Offers!!</p>
 
             <div class="offers-table-responsive">
                 <table class="offers-table">
@@ -181,29 +181,43 @@
                             <th style="width: 9%;">Discount</th>
                             <th style="width: 10%;">Valid From</th>
                             <th style="width: 10%;">Valid To</th>
-                            <th style="width: 8%;">Upadate</th>
+                            <th style="width: 8%;">Update</th>
                             <th style="width: 8%;">Delete</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="col-id">1</td>
-                            <td>
-                                <img src='<%= ResolveUrl("~/images/T1.jpg") %>' 
-                                     class="offer-thumbnail" 
-                                     alt="Offer Image" 
-                                     />
-                            </td>
-                            <td>Buy 1kg get 200gm!!</td>
-                            <td>Buy 1kg get 200gm extra!!</td>
-                            <td>5</td>
-                            <td>hello</td>
-                            <td>hello</td>
-                            <td>
-                                <a href="Update_offers.aspx?id=1" class="btn-action btn-update">Update</a>
-                            </td>
-                            <td>
-                                <a href="Delete_offers.aspx?id=1" class="btn-action btn-delete" onclick="return confirm('Are you sure you want to delete this offer?');">Delete</a>
+                        <asp:Repeater ID="rptOffers" runat="server">
+                            <ItemTemplate>
+                                <tr>
+                                    <td class="col-id"><%# Eval("Id") %></td>
+                                    <td>
+                                        <img src='<%# Eval("ImageUrl") != DBNull.Value && !string.IsNullOrEmpty(Eval("ImageUrl").ToString()) ? ResolveUrl(Eval("ImageUrl").ToString()) : ResolveUrl("~/images/T1.jpg") %>' 
+                                             class="offer-thumbnail" 
+                                             alt="Offer Image" />
+                                    </td>
+                                    <td><%# Eval("Title") %></td>
+                                    <td><%# Eval("Description") %></td>
+                                    <td><%# Eval("Discount") %></td>
+                                    <td><%# Eval("ValidFrom") != DBNull.Value ? Convert.ToDateTime(Eval("ValidFrom")).ToString("dd-MM-yyyy") : "-" %></td>
+                                    <td><%# Eval("ValidTo") != DBNull.Value ? Convert.ToDateTime(Eval("ValidTo")).ToString("dd-MM-yyyy") : "-" %></td>
+                                    <td>
+                                        <a href='Update_offers.aspx?id=<%# Eval("Id") %>' class="btn-action btn-update">Update</a>
+                                    </td>
+                                    <td>
+                                        <asp:LinkButton ID="btnDelete" runat="server" 
+                                            CssClass="btn-action btn-delete" 
+                                            CommandArgument='<%# Eval("Id") %>' 
+                                            OnCommand="btnDelete_Command"
+                                            OnClientClick="return confirm('Are you sure you want to delete this offer?');">Delete</asp:LinkButton>
+                                    </td>
+                                </tr>
+                            </ItemTemplate>
+                        </asp:Repeater>
+
+                        <!-- Jo database ma koi data na hoy to aa message show thashe -->
+                        <tr id="trNoData" runat="server" visible="false">
+                            <td colspan="9" style="text-align: center; padding: 20px; color: #8c97a7;">
+                                No offers available right now.
                             </td>
                         </tr>
                     </tbody>

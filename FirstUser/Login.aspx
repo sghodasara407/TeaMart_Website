@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Login - TeaMart" Language="C#" MasterPageFile="~/FirstUser/Site.Master" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="TeaMart.Login" %>
+﻿<%@ Page Title="Login - TeaMart" Language="C#" MasterPageFile="~/FirstUser/Site.Master" AutoEventWireup="true" CodeFile="Login.aspx.cs" Inherits="TeaMart.FirstUser.Login" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -24,7 +24,7 @@
             text-align: center;
         }
 
-        /* ગોળાકાર આઇકન બોક્સ અને ઈમેજ ફિક્સ */
+
         .login-icon-box {
             width: 75px;
             height: 75px;
@@ -38,13 +38,13 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
         }
 
-        .login-icon-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-            display: block;
-        }
+            .login-icon-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 50%;
+                display: block;
+            }
 
         .login-title {
             font-size: 26px;
@@ -65,13 +65,13 @@
             text-align: left;
         }
 
-        .input-group-custom label {
-            font-size: 13px;
-            font-weight: 700;
-            color: #2D3748;
-            margin-bottom: 8px;
-            display: block;
-        }
+            .input-group-custom label {
+                font-size: 13px;
+                font-weight: 700;
+                color: #2D3748;
+                margin-bottom: 8px;
+                display: block;
+            }
 
         .input-box-wrapper {
             position: relative;
@@ -79,31 +79,31 @@
             align-items: center;
         }
 
-        .input-box-wrapper i {
-            position: absolute;
-            left: 16px;
-            color: #A0AEC0;
-            font-size: 15px;
-            z-index: 1;
-        }
+            .input-box-wrapper i {
+                position: absolute;
+                left: 16px;
+                color: #A0AEC0;
+                font-size: 15px;
+                z-index: 1;
+            }
 
-        .input-box-wrapper input {
-            width: 100%;
-            background-color: #F1F3F0;
-            border: 1.5px solid transparent;
-            border-radius: 10px;
-            padding: 13px 16px 13px 46px;
-            font-size: 14px;
-            color: #2D3748;
-            outline: none;
-            transition: 0.2s;
-            box-sizing: border-box;
-        }
+            .input-box-wrapper input {
+                width: 100%;
+                background-color: #F1F3F0;
+                border: 1.5px solid transparent;
+                border-radius: 10px;
+                padding: 13px 16px 13px 46px;
+                font-size: 14px;
+                color: #2D3748;
+                outline: none;
+                transition: 0.2s;
+                box-sizing: border-box;
+            }
 
-        .input-box-wrapper input:focus {
-            background-color: #FFFFFF;
-            border-color: #1E4D2B;
-        }
+                .input-box-wrapper input:focus {
+                    background-color: #FFFFFF;
+                    border-color: #1E4D2B;
+                }
 
         .options-row {
             display: flex;
@@ -113,15 +113,15 @@
             margin-bottom: 24px;
         }
 
-        .options-row a {
-            color: #1E4D2B;
-            text-decoration: none;
-            font-weight: 600;
-        }
+            .options-row a {
+                color: #1E4D2B;
+                text-decoration: none;
+                font-weight: 600;
+            }
 
-        .options-row a:hover {
-            text-decoration: underline;
-        }
+                .options-row a:hover {
+                    text-decoration: underline;
+                }
 
         .btn-login-dark {
             background-color: #153E26;
@@ -140,10 +140,10 @@
             cursor: pointer;
         }
 
-        .btn-login-dark:hover {
-            background-color: #0E2B1A;
-            color: #FFFFFF;
-        }
+            .btn-login-dark:hover {
+                background-color: #0E2B1A;
+                color: #FFFFFF;
+            }
 
         .text-danger-sm {
             color: #dc3545;
@@ -160,15 +160,15 @@
             margin-bottom: 0;
         }
 
-        .footer-note a {
-            color: #1E4D2B;
-            font-weight: 700;
-            text-decoration: none;
-        }
+            .footer-note a {
+                color: #1E4D2B;
+                font-weight: 700;
+                text-decoration: none;
+            }
 
-        .footer-note a:hover {
-            text-decoration: underline;
-        }
+                .footer-note a:hover {
+                    text-decoration: underline;
+                }
     </style>
 </asp:Content>
 
@@ -176,7 +176,7 @@
     <div class="login-bg">
         <div class="login-card">
 
-            
+
             <div class="login-icon-box">
                 <img src="/images/TeaMart.png" alt="Artisan Coffee" />
             </div>
@@ -269,7 +269,7 @@
                 CssClass="btn-login-dark"
                 CausesValidation="true"
                 ValidationGroup="LoginGroup"
-                PostBackUrl="~/User/Home.aspx" />
+                OnClick="btnLogin_Click" />
 
             <p class="footer-note">
                 Don't have an account?

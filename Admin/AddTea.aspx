@@ -1,9 +1,6 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeBehind="AddTea.aspx.cs" Inherits="TeaMart.Admin.AddTea" %>
-
+﻿<%@ Page Title="Add Tea - TeaMart" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeFile="AddTea.aspx.cs" Inherits="TeaMart.Admin.AddTea" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
-
-    <title>Add Tea - TeaMart</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <style>
@@ -78,11 +75,61 @@
             resize: vertical;
         }
 
+        .add-tea-page .price-offer-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .add-tea-page .offer-preview-box {
+            margin-top: 12px;
+            padding: 11px 14px;
+            background: #eef6ff;
+            border: 1px solid #cfe2ff;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #084298;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .add-tea-page .offer-preview-box strong {
+            font-size: 15px;
+            color: #0a58ca;
+        }
+
         .add-tea-page .validation-error {
             display: block;
             color: #dc3545;
             font-size: 12px;
             margin-top: 5px;
+        }
+
+        .add-tea-page .validation-summary {
+            color: #842029;
+            background: #f8d7da;
+            border: 1px solid #f5c2c7;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .add-tea-page .validation-summary ul {
+            margin: 6px 0 0 18px;
+            padding: 0;
+        }
+
+        .add-tea-page .status-error {
+            display: block;
+            color: #842029;
+            background: #f8d7da;
+            border: 1px solid #f5c2c7;
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 15px;
+            font-size: 13px;
         }
 
         .add-tea-page .btn {
@@ -99,7 +146,7 @@
 
         .add-tea-page .btn-primary {
             background: #0d6efd;
-            color: white;
+            color: #ffffff;
         }
 
         .add-tea-page .btn-primary:hover {
@@ -110,12 +157,6 @@
             width: 100%;
             margin-top: 22px;
             padding: 12px;
-        }
-
-        .add-tea-page .required-note {
-            color: #777;
-            font-size: 12px;
-            margin-top: 15px;
         }
 
         @media (max-width: 480px) {
@@ -130,14 +171,16 @@
             .add-tea-page .heading {
                 font-size: 23px;
             }
+
+            .add-tea-page .price-offer-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
         }
     </style>
-
 </asp:Content>
 
-
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-
     <div class="add-tea-page">
 
         <div class="back-btn-wrapper">
@@ -154,12 +197,19 @@
 
                 <h2 class="heading">Add New Tea</h2>
 
+                <asp:Label
+                    ID="lblMessage"
+                    runat="server"
+                    Visible="false"
+                    EnableViewState="false"
+                    CssClass="status-error" />
+
                 <asp:ValidationSummary
                     ID="ValidationSummary1"
                     runat="server"
                     ValidationGroup="AddTea"
                     HeaderText="Please fix the following errors:"
-                    CssClass="validation-error"
+                    CssClass="validation-summary"
                     DisplayMode="BulletList" />
 
                 <asp:Label
@@ -172,8 +222,8 @@
                 <asp:FileUpload
                     ID="fuImage"
                     runat="server"
-                    CssClass="form-control" />
-
+                    CssClass="form-control"
+                    accept=".jpg,.jpeg,.png,.webp" />
 
                 <asp:Label
                     ID="lblName"
@@ -198,7 +248,6 @@
                     CssClass="validation-error"
                     ValidationGroup="AddTea"
                     Display="Dynamic" />
-
 
                 <asp:Label
                     ID="lblDescription"
@@ -226,46 +275,86 @@
                     ValidationGroup="AddTea"
                     Display="Dynamic" />
 
+                <div class="price-offer-row">
+                    <div>
+                        <asp:Label
+                            ID="lblPrice"
+                            runat="server"
+                            Text="Price (&#8377;):"
+                            AssociatedControlID="txtPrice"
+                            CssClass="field-label" />
 
-                <asp:Label
-                    ID="lblPrice"
-                    runat="server"
-                    Text="Price (₹):"
-                    AssociatedControlID="txtPrice"
-                    CssClass="field-label" />
+                        <asp:TextBox
+                            ID="txtPrice"
+                            runat="server"
+                            CssClass="form-control"
+                            TextMode="Number"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Enter price" />
 
-                <asp:TextBox
-                    ID="txtPrice"
-                    runat="server"
-                    CssClass="form-control"
-                    TextMode="Number"
-                    min="0.01"
-                    step="0.01"
-                    placeholder="Enter price" />
+                        <asp:RequiredFieldValidator
+                            ID="rfvPrice"
+                            runat="server"
+                            ControlToValidate="txtPrice"
+                            ErrorMessage="Price is required."
+                            Text="Price is required."
+                            CssClass="validation-error"
+                            ValidationGroup="AddTea"
+                            Display="Dynamic" />
 
-                <asp:RequiredFieldValidator
-                    ID="rfvPrice"
-                    runat="server"
-                    ControlToValidate="txtPrice"
-                    ErrorMessage="Price is required."
-                    Text="Price is required."
-                    CssClass="validation-error"
-                    ValidationGroup="AddTea"
-                    Display="Dynamic" />
+                        <asp:RangeValidator
+                            ID="rvPrice"
+                            runat="server"
+                            ControlToValidate="txtPrice"
+                            MinimumValue="0.01"
+                            MaximumValue="1000000"
+                            Type="Double"
+                            ErrorMessage="Price must be between 0.01 and 1,000,000."
+                            Text="Enter a valid price greater than 0."
+                            CssClass="validation-error"
+                            ValidationGroup="AddTea"
+                            Display="Dynamic" />
+                    </div>
 
-                <asp:RangeValidator
-                    ID="rvPrice"
-                    runat="server"
-                    ControlToValidate="txtPrice"
-                    MinimumValue="0.01"
-                    MaximumValue="1000000"
-                    Type="Double"
-                    ErrorMessage="Price must be greater than 0."
-                    Text="Enter a valid price greater than 0."
-                    CssClass="validation-error"
-                    ValidationGroup="AddTea"
-                    Display="Dynamic" />
+                    <div>
+                        <asp:Label
+                            ID="lblOffer"
+                            runat="server"
+                            Text="Offer (%):"
+                            AssociatedControlID="txtOffer"
+                            CssClass="field-label" />
 
+                        <asp:TextBox
+                            ID="txtOffer"
+                            runat="server"
+                            CssClass="form-control"
+                            TextMode="Number"
+                            min="0"
+                            max="99"
+                            step="1"
+                            Text="0"
+                            placeholder="e.g. 10" />
+
+                        <asp:RangeValidator
+                            ID="rvOffer"
+                            runat="server"
+                            ControlToValidate="txtOffer"
+                            MinimumValue="0"
+                            MaximumValue="99"
+                            Type="Integer"
+                            ErrorMessage="Offer percentage must be between 0 and 99."
+                            Text="Offer must be 0 to 99%."
+                            CssClass="validation-error"
+                            ValidationGroup="AddTea"
+                            Display="Dynamic" />
+                    </div>
+                </div>
+
+                <div class="offer-preview-box">
+                    <span>New Price (After Offer):</span>
+                    <strong id="lblNewPricePreview">No Offer (&#8377;0.00)</strong>
+                </div>
 
                 <asp:Label
                     ID="lblQty"
@@ -306,18 +395,47 @@
                     ValidationGroup="AddTea"
                     Display="Dynamic" />
 
-
                 <asp:Button
                     ID="btnInsert"
                     runat="server"
                     Text="Add Tea"
                     CssClass="btn btn-primary btn-insert"
                     ValidationGroup="AddTea"
-                    CausesValidation="true" />
+                    CausesValidation="true"
+                    OnClick="btnInsert_Click" />
 
             </div>
         </div>
 
     </div>
 
+    <script type="text/javascript">
+        (function () {
+            var priceInput = document.getElementById('<%= txtPrice.ClientID %>');
+            var offerInput = document.getElementById('<%= txtOffer.ClientID %>');
+            var previewEl = document.getElementById('lblNewPricePreview');
+
+            function updateNewPricePreview() {
+                if (!priceInput || !offerInput || !previewEl) return;
+
+                var basePrice = parseFloat(priceInput.value) || 0;
+                var offerPct = parseInt(offerInput.value, 10) || 0;
+
+                if (offerPct < 0) offerPct = 0;
+                if (offerPct > 99) offerPct = 99;
+
+                if (offerPct > 0 && basePrice > 0) {
+                    var discount = (basePrice * offerPct) / 100;
+                    var newPrice = Math.max(0.01, basePrice - discount);
+                    previewEl.innerHTML = "&#8377;" + newPrice.toFixed(2) + " (" + offerPct + "% OFF)";
+                } else {
+                    previewEl.innerHTML = "No Offer (&#8377;" + basePrice.toFixed(2) + ")";
+                }
+            }
+
+            if (priceInput) priceInput.addEventListener('input', updateNewPricePreview);
+            if (offerInput) offerInput.addEventListener('input', updateNewPricePreview);
+            updateNewPricePreview();
+        })();
+    </script>
 </asp:Content>

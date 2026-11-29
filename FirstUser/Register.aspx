@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Create Account - TeaMart" Language="C#" MasterPageFile="~/FirstUser/Site.Master" AutoEventWireup="true" CodeBehind="Register.aspx.cs" Inherits="TeaMart.Register" %>
+﻿<%@ Page Title="Create Account - TeaMart" Language="C#" MasterPageFile="~/FirstUser/Site.Master" AutoEventWireup="true" CodeBehind="Register.aspx.cs" Inherits="TeaMart.FirstUser.Register" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -247,18 +247,43 @@
                         ValidationGroup="RegisterGroup" />
                 </div>
 
-                <div class="reg-field">
-                    <label for="<%= txtAddress.ClientID %>">Address</label>
+                <div class="row">
+                    <div class="col-md-8 reg-field">
+                        <label for="<%= txtAddress.ClientID %>">Address</label>
 
-                    <asp:TextBox ID="txtAddress" runat="server" CssClass="reg-input" placeholder="Your City, State" MaxLength="250" />
+                        <asp:TextBox ID="txtAddress" runat="server" CssClass="reg-input" placeholder="Your City, State" MaxLength="250" />
 
-                    <asp:RequiredFieldValidator ID="rfvAddress" runat="server"
-                        ControlToValidate="txtAddress"
-                        ErrorMessage="Enter Address"
-                        CssClass="text-danger-sm"
-                        Display="Dynamic"
-                        SetFocusOnError="true"
-                        ValidationGroup="RegisterGroup" />
+                        <asp:RequiredFieldValidator ID="rfvAddress" runat="server"
+                            ControlToValidate="txtAddress"
+                            ErrorMessage="Enter Address"
+                            CssClass="text-danger-sm"
+                            Display="Dynamic"
+                            SetFocusOnError="true"
+                            ValidationGroup="RegisterGroup" />
+                    </div>
+
+                    <div class="col-md-4 reg-field">
+                        <label for="<%= txtPincode.ClientID %>">Pincode</label>
+
+                        <asp:TextBox ID="txtPincode" runat="server" CssClass="reg-input" placeholder="e.g. 360001" MaxLength="6" />
+
+                        <asp:RequiredFieldValidator ID="rfvPincode" runat="server"
+                            ControlToValidate="txtPincode"
+                            ErrorMessage="Enter Pincode"
+                            CssClass="text-danger-sm"
+                            Display="Dynamic"
+                            SetFocusOnError="true"
+                            ValidationGroup="RegisterGroup" />
+
+                        <asp:RegularExpressionValidator ID="revPincode" runat="server"
+                            ControlToValidate="txtPincode"
+                            ErrorMessage="Enter 6 digit pincode"
+                            ValidationExpression="^[0-9]{6}$"
+                            CssClass="text-danger-sm"
+                            Display="Dynamic"
+                            SetFocusOnError="true"
+                            ValidationGroup="RegisterGroup" />
+                    </div>
                 </div>
 
                 <asp:Button
@@ -268,7 +293,7 @@
                     CssClass="btn-register-dark"
                     CausesValidation="true"
                     ValidationGroup="RegisterGroup"
-                    OnClientClick="if (typeof(Page_ClientValidate) === 'function' && !Page_ClientValidate('RegisterGroup')) return false; window.location.href='Login.aspx'; return false;" />
+                    OnClick="btnRegister_Click" />
 
                 <div class="text-center mt-3">
                     <span class="text-muted small">Already have an account? </span>

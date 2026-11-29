@@ -1,4 +1,70 @@
 ﻿<%@ Page Title="Exclusive Offers - TeaMart" Language="C#" MasterPageFile="~/User/Site1.Master" AutoEventWireup="true" %>
+<%@ Import Namespace="System.Configuration" %>
+<%@ Import Namespace="System.Data" %>
+<%@ Import Namespace="System.Data.SqlClient" %>
+
+<script runat="server">
+    string connStr = ConfigurationManager.ConnectionStrings["TeaMartDB"].ConnectionString;
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        if (!IsPostBack)
+        {
+            LoadUserOffers();
+        }
+    }
+
+    private void LoadUserOffers()
+    {
+        using (SqlConnection con = new SqlConnection(connStr))
+        {
+            // Active offers (ValidTo null hoy athva aaje/pachhi ni date hoy) show karva mate
+            string query = @"SELECT * FROM dbo.Offers 
+                             WHERE ValidTo IS NULL OR ValidTo >= CAST(GETDATE() AS DATE)
+                             ORDER BY Id DESC";
+
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                using (SqlDataAdapter sda = new SqlDataAdapter(cmd))
+                {
+                    DataTable dt = new DataTable();
+                    sda.Fill(dt);
+
+                    if (dt.Rows.Count > 0)
+                    {
+                        rptUserOffers.DataSource = dt;
+                        rptUserOffers.DataBind();
+                        pnlNoOffers.Visible = false;
+                    }
+                    else
+                    {
+                        rptUserOffers.DataSource = null;
+                        rptUserOffers.DataBind();
+                        pnlNoOffers.Visible = true;
+                    }
+                }
+            }
+        }
+    }
+
+    protected string GetRedirectLink(object redirectUrlObj)
+    {
+        if (redirectUrlObj == null || redirectUrlObj == DBNull.Value || string.IsNullOrWhiteSpace(redirectUrlObj.ToString()))
+        {
+            return ResolveUrl("~/User/Tea.aspx");
+        }
+
+        string url = redirectUrlObj.ToString().Trim();
+
+        // Jo database ma ~/FirstUser/Tea.aspx save hoy to User folder mate ~/User/Tea.aspx banavi dese
+        if (url.StartsWith("~/FirstUser/", StringComparison.OrdinalIgnoreCase))
+        {
+            url = "~/User/" + url.Substring(12);
+        }
+
+        return ResolveUrl(url);
+    }
+</script>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -80,40 +146,29 @@
             display: block;
         }
 
-        /* Badges */
+        /* Discount Circle Badge */
         .badge-circle-green {
             position: absolute;
             top: 12px;
             right: 12px;
             background-color: #27ae60;
             color: #ffffff;
-            width: 44px;
-            height: 44px;
+            width: 48px;
+            height: 48px;
             border-radius: 50%;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 8.5px;
+            font-size: 9px;
             font-weight: 800;
             line-height: 1.1;
             text-align: center;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+            padding: 2px;
         }
 
-        .badge-tag-yellow {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background-color: #f5b01e;
-            color: #1f2732;
-            font-size: 10.5px;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 4px;
-            text-transform: uppercase;
-        }
-
+        /* Validity Strip */
         .badge-strip-red {
             position: absolute;
             bottom: 0;
@@ -180,6 +235,17 @@
             background-color: #219653;
         }
 
+        .no-offers-box {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            background: #ffffff;
+            border-radius: 12px;
+            color: #64748b;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
         /* Responsive */
         @media (max-width: 1024px) {
             .figma-cards-grid {
@@ -211,59 +277,40 @@
                 <p>Grab amazing deals on your favorite products before they're gone!</p>
             </div>
 
-            <!-- 4 Dark Cards Grid -->
+            <!-- Dynamic Offers Grid -->
             <div class="figma-cards-grid">
 
-                <!-- Card 1: 20% OFF ON PREMIUM TEAS -->
-                <div class="dark-offer-card">
-                    <div class="offer-card-thumb">
-                        <img src='<%= ResolveUrl("~/images/C2.jpg") %>' alt="Premium Teas" onerror="this.src='/images/C2.jpg';" />
-                        <div class="badge-circle-green">UP TO<br />50%</div>
-                    </div>
-                    <div class="dark-card-body">
-                        <h3 class="offer-headline">20% Off on Premium Teas Bonanza - Flat 20% Off!</h3>
-                        <p class="offer-subtext">Get 20% off all our premium Green teas! 100% healthy, raw &amp; fresh!</p>
-                        <a href="Tea.aspx" class="btn-shop-green">Shop Now</a>
-                    </div>
-                </div>
+                <asp:Repeater ID="rptUserOffers" runat="server">
+                    <ItemTemplate>
+                        <div class="dark-offer-card">
+                            <div class="offer-card-thumb">
+                                <img src='<%# Eval("ImageUrl") != DBNull.Value && !string.IsNullOrEmpty(Eval("ImageUrl").ToString()) ? ResolveUrl(Eval("ImageUrl").ToString()) : ResolveUrl("~/images/T1.jpg") %>' 
+                                     alt='<%# Eval("Title") %>' 
+                                     onerror="this.src='/images/T1.jpg';" />
 
-                <!-- Card 2: BUY 1 GET 1 FREE -->
-                <div class="dark-offer-card">
-                    <div class="offer-card-thumb">
-                        <img src='<%= ResolveUrl("~/images/T1.jpg") %>' alt="Organic Matcha" onerror="this.src='/images/T1.jpg';" />
-                    </div>
-                    <div class="dark-card-body">
-                        <h3 class="offer-headline">Buy 1 Get 1 Free Organic Matcha</h3>
-                        <p class="offer-subtext">Stock up on authentic ceremonial grade organic Matcha. Limited time offer!</p>
-                        <a href="Tea.aspx" class="btn-shop-green">Shop Now</a>
-                    </div>
-                </div>
+                                <%# Eval("Discount") != DBNull.Value && !string.IsNullOrEmpty(Eval("Discount").ToString()) 
+                                    ? "<div class='badge-circle-green'>" + Eval("Discount").ToString() + "<br />OFF</div>" 
+                                    : "" %>
 
-                <!-- Card 3: NEW ARRIVAL OFFER -->
-                <div class="dark-offer-card">
-                    <div class="offer-card-thumb">
-                        <img src='<%= ResolveUrl("~/images/T2.jpg") %>' alt="Single Origin Coffee" onerror="this.src='/images/T2.jpg';" />
-                        <div class="badge-tag-yellow">NEW!</div>
-                    </div>
-                    <div class="dark-card-body">
-                        <h3 class="offer-headline">New Arrival Offer Single Origin Coffee</h3>
-                        <p class="offer-subtext">Try our newest Ethiopian Yirgacheffe beans at a special introductory price.</p>
-                        <a href="Coffee.aspx" class="btn-shop-green">Shop Now</a>
-                    </div>
-                </div>
+                                <%# Eval("ValidTo") != DBNull.Value 
+                                    ? "<div class='badge-strip-red'>Valid Till: " + Convert.ToDateTime(Eval("ValidTo")).ToString("dd MMM yyyy") + "</div>" 
+                                    : "" %>
+                            </div>
 
-                <!-- Card 4: 15% OFF TEAPOTS & MUGS -->
-                <div class="dark-offer-card">
-                    <div class="offer-card-thumb">
-                        <img src='<%= ResolveUrl("~/images/T4.jpg") %>' alt="Teapots & Mugs" onerror="this.src='/images/T4.jpg';" />
-                        <div class="badge-strip-red">Spring Special</div>
-                    </div>
-                    <div class="dark-card-body">
-                        <h3 class="offer-headline">15% Off All Teapots &amp; Mugs</h3>
-                        <p class="offer-subtext">Upgrade your brewing experience with our premium accessories.</p>
-                        <a href="Tea.aspx" class="btn-shop-green">Shop Now</a>
-                    </div>
-                </div>
+                            <div class="dark-card-body">
+                                <h3 class="offer-headline"><%# Eval("Title") %></h3>
+                                <p class="offer-subtext"><%# Eval("Description") %></p>
+                                <a href='<%# GetRedirectLink(Eval("RedirectUrl")) %>' class="btn-shop-green">
+                                    <%# Eval("ButtonText") != DBNull.Value && !string.IsNullOrEmpty(Eval("ButtonText").ToString()) ? Eval("ButtonText").ToString() : "SHOP NOW" %>
+                                </a>
+                            </div>
+                        </div>
+                    </ItemTemplate>
+                </asp:Repeater>
+
+                <asp:Panel ID="pnlNoOffers" runat="server" Visible="false" CssClass="no-offers-box">
+                    No active offers available right now. Check back soon!
+                </asp:Panel>
 
             </div>
 

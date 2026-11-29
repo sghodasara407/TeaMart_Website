@@ -1,59 +1,4 @@
-﻿<%@ Page Title="Add Coffee" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" %>
-
-<script runat="server">
-    protected void btnAddCoffee_Click(object sender, EventArgs e)
-    {
-        try
-        {
-            string name = txtName.Text.Trim();
-            string description = txtDescription.Text.Trim();
-            string price = txtPrice.Text.Trim();
-            string qty = txtQty.Text.Trim();
-
-            // વેલિડેશન ચેક
-            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(price) || string.IsNullOrEmpty(qty))
-            {
-                lblMsg.Text = "Please fill in all required fields.";
-                lblMsg.CssClass = "form-message text-danger";
-                lblMsg.Visible = true;
-                return;
-            }
-
-            // ઈમેજ અપલોડ હેન્ડલિંગ (જો અપલોડ કરેલ હોય તો)
-            if (fuImage.HasFile)
-            {
-                string ext = System.IO.Path.GetExtension(fuImage.FileName).ToLower();
-                if (ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp")
-                {
-                    string folderPath = Server.MapPath("~/images/");
-                    if (!System.IO.Directory.Exists(folderPath))
-                    {
-                        System.IO.Directory.CreateDirectory(folderPath);
-                    }
-                    string fileName = System.IO.Path.GetFileName(fuImage.FileName);
-                    fuImage.SaveAs(System.IO.Path.Combine(folderPath, fileName));
-                }
-                else
-                {
-                    lblMsg.Text = "Only JPG, JPEG, PNG, and WEBP formats are allowed.";
-                    lblMsg.CssClass = "form-message text-danger";
-                    lblMsg.Visible = true;
-                    return;
-                }
-            }
-
-            // સફળતાપૂર્વક ઉમેરાયા પછી Coffee લિસ્ટિંગ પેજ પર રીડાયરેક્ટ
-            Response.Redirect("~/Admin/Coffee.aspx");
-        }
-        catch (Exception ex)
-        {
-            lblMsg.Text = "An error occurred: " + ex.Message;
-            lblMsg.CssClass = "form-message text-danger";
-            lblMsg.Visible = true;
-        }
-    }
-</script>
-
+﻿<%@ Page Title="Add Coffee" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeFile="AddCoffee.aspx.cs" Inherits="TeaMart.Admin.AddCoffee" %>
 <asp:Content ID="ContentHead" ContentPlaceHolderID="head" runat="server">
     <style>
         .add-coffee-page {
@@ -64,7 +9,7 @@
         }
 
         .back-btn-wrapper {
-            max-width: 460px;
+            max-width: 480px;
             margin: 10px auto 20px auto;
         }
 
@@ -92,7 +37,7 @@
         }
 
         .container1 {
-            width: 460px;
+            width: 480px;
             max-width: 100%;
             background: #ffffff;
             padding: 32px 30px;
@@ -120,6 +65,31 @@
 
         .form-group-item {
             margin-bottom: 16px;
+        }
+
+        .price-offer-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .offer-preview-box {
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            background: #eef6ff;
+            border: 1px solid #cfe2ff;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #084298;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .offer-preview-box strong {
+            font-size: 14.5px;
+            color: #0a58ca;
         }
 
         .container1 .form-control {
@@ -181,7 +151,6 @@
             border: 1px solid #fee2e2;
         }
 
-        /* Dark Theme Support */
         html[data-bs-theme="dark"] .container1 {
             background: #2b3035;
             border-color: #3a3f45;
@@ -198,12 +167,30 @@
             border-color: #495057;
             color: #f8fafc;
         }
+
+        html[data-bs-theme="dark"] .offer-preview-box {
+            background-color: #1e293b;
+            border-color: #334155;
+            color: #93c5fd;
+        }
+
+        html[data-bs-theme="dark"] .offer-preview-box strong {
+            color: #60a5fa;
+        }
+
+        @media (max-width: 480px) {
+            .price-offer-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
     </style>
 
     <script type="text/javascript">
-        function validateAddCoffeeForm() {
-            var name = document.getElementById('<%= txtName.ClientID %>').value.trim();
+function validateAddCoffeeForm() {
+    var name = document.getElementById('<%= txtName.ClientID %>').value.trim();
             var price = document.getElementById('<%= txtPrice.ClientID %>').value.trim();
+            var offer = document.getElementById('<%= txtOffer.ClientID %>').value.trim();
             var qty = document.getElementById('<%= txtQty.ClientID %>').value.trim();
             var fileInput = document.getElementById('<%= fuImage.ClientID %>');
 
@@ -211,11 +198,18 @@
                 alert("Please enter coffee name.");
                 return false;
             }
-            if (price === "" || isNaN(price)) {
-                alert("Please enter a valid price.");
+            if (price === "" || isNaN(price) || parseFloat(price) <= 0) {
+                alert("Please enter a valid price greater than 0.");
                 return false;
             }
-            if (qty === "" || isNaN(qty)) {
+            if (offer !== "") {
+                var offerVal = parseInt(offer, 10);
+                if (isNaN(offerVal) || offerVal < 0 || offerVal > 99) {
+                    alert("Offer percentage must be between 0 and 99.");
+                    return false;
+                }
+            }
+            if (qty === "" || isNaN(qty) || parseInt(qty, 10) < 0) {
                 alert("Please enter a valid quantity.");
                 return false;
             }
@@ -256,7 +250,7 @@
 
                 <div class="form-group-item">
                     <label class="field-label">Coffee Image</label>
-                    <asp:FileUpload ID="fuImage" runat="server" CssClass="form-control" />
+                    <asp:FileUpload ID="fuImage" runat="server" CssClass="form-control" accept=".jpg,.jpeg,.png,.webp" />
                 </div>
 
                 <div class="form-group-item">
@@ -269,14 +263,26 @@
                     <asp:TextBox ID="txtDescription" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" placeholder="Enter coffee description" MaxLength="500" />
                 </div>
 
-                <div class="form-group-item">
-                    <label class="field-label">Price (₹)</label>
-                    <asp:TextBox ID="txtPrice" runat="server" CssClass="form-control" placeholder="Enter price" />
+                <div class="price-offer-row">
+                    <div>
+                        <label class="field-label">Price (&#8377;)</label>
+                        <asp:TextBox ID="txtPrice" runat="server" CssClass="form-control" TextMode="Number" min="0.01" step="0.01" placeholder="Enter price" />
+                    </div>
+
+                    <div>
+                        <label class="field-label">Offer (%)</label>
+                        <asp:TextBox ID="txtOffer" runat="server" CssClass="form-control" TextMode="Number" min="0" max="99" step="1" Text="0" placeholder="e.g. 10" />
+                    </div>
+                </div>
+
+                <div class="offer-preview-box">
+                    <span>New Price (After Offer):</span>
+                    <strong id="lblNewPricePreview">No Offer (&#8377;0.00)</strong>
                 </div>
 
                 <div class="form-group-item">
                     <label class="field-label">Quantity</label>
-                    <asp:TextBox ID="txtQty" runat="server" CssClass="form-control" placeholder="Enter quantity" />
+                    <asp:TextBox ID="txtQty" runat="server" CssClass="form-control" TextMode="Number" min="0" step="1" placeholder="Enter quantity" />
                 </div>
 
                 <asp:Button ID="btnAddCoffee" runat="server"
@@ -289,4 +295,34 @@
         </div>
 
     </div>
+
+    <script type="text/javascript">
+        (function () {
+            var priceInput = document.getElementById('<%= txtPrice.ClientID %>');
+            var offerInput = document.getElementById('<%= txtOffer.ClientID %>');
+            var previewEl = document.getElementById('lblNewPricePreview');
+
+            function updateNewPricePreview() {
+                if (!priceInput || !offerInput || !previewEl) return;
+
+                var basePrice = parseFloat(priceInput.value) || 0;
+                var offerPct = parseInt(offerInput.value, 10) || 0;
+
+                if (offerPct < 0) offerPct = 0;
+                if (offerPct > 99) offerPct = 99;
+
+                if (offerPct > 0 && basePrice > 0) {
+                    var discount = (basePrice * offerPct) / 100;
+                    var newPrice = Math.max(0.01, basePrice - discount);
+                    previewEl.innerHTML = "&#8377;" + newPrice.toFixed(2) + " (" + offerPct + "% OFF)";
+                } else {
+                    previewEl.innerHTML = "No Offer (&#8377;" + basePrice.toFixed(2) + ")";
+                }
+            }
+
+            if (priceInput) priceInput.addEventListener('input', updateNewPricePreview);
+            if (offerInput) offerInput.addEventListener('input', updateNewPricePreview);
+            updateNewPricePreview();
+        })();
+    </script>
 </asp:Content>

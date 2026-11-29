@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Customer Reviews" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeBehind="Reviews.aspx.cs" Inherits="TeaMart.Admin.Reviews" %>
+﻿<%@ Page Title="Customer Reviews" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeFile="Reviews.aspx.cs" Inherits="TeaMart.Admin.Reviews" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -127,10 +127,15 @@
             font-size: 12.5px;
             font-weight: 700;
             color: #1c222b;
+            white-space: nowrap;
         }
 
         .reviews-table tbody tr {
             border-bottom: 1px solid #f8f9fa;
+        }
+
+        .reviews-table tbody tr:hover {
+            background-color: #f8fafc;
         }
 
         .reviews-table td {
@@ -150,6 +155,7 @@
             color: #ffc107;
             font-size: 15px;
             letter-spacing: 2px;
+            white-space: nowrap;
         }
 
         /* Dark Theme Support */
@@ -178,6 +184,10 @@
         html[data-bs-theme="dark"] .reviews-table td {
             color: #cbd5e1;
             border-bottom-color: #343a40;
+        }
+
+        html[data-bs-theme="dark"] .reviews-table tbody tr:hover {
+            background-color: #32383e;
         }
 
         html[data-bs-theme="dark"] .welcome-review-card {
@@ -223,26 +233,30 @@
             <!-- Right Card -->
             <div class="rating-stat-card">
                 <div class="rating-number-wrap">
-                    <asp:Label ID="lblAverageRating" runat="server" Text="5.0"></asp:Label>
+                    <asp:Label ID="lblAverageRating" runat="server" Text="0.0"></asp:Label>
                     <span class="rating-star-icon">&#9733;</span>
                 </div>
-                <p class="label">Average Rating</p>
+                <p class="label">Average Rating (<asp:Literal ID="litTotalReviews" runat="server" Text="0" /> reviews)</p>
             </div>
         </div>
 
         <!-- Table Card -->
         <div class="reviews-table-card">
             <h3 class="table-heading">TeaMart's Ratings and Reviews</h3>
-            <p class="table-subheading">This all are over Ratings and Reviews.</p>
+            <p class="table-subheading">All customer ratings and reviews from the Reviews table.</p>
+
+            <asp:Label ID="lblError" runat="server" Visible="false" CssClass="d-block mb-3 text-danger fw-bold" Font-Size="13px" />
 
             <div class="reviews-table-responsive">
                 <table class="reviews-table">
                     <thead>
                         <tr>
-                            <th style="width: 10%;">Id</th>
-                            <th style="width: 35%;">Email</th>
-                            <th style="width: 25%;">Ratings</th>
-                            <th style="width: 30%;">Reviews</th>
+                            <th style="width: 7%;">Id</th>
+                            <th style="width: 24%;">Email</th>
+                            <th style="width: 20%;">Products</th>
+                            <th style="width: 15%;">Ratings</th>
+                            <th style="width: 22%;">Reviews</th>
+                            <th style="width: 12%;">Date</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -250,20 +264,22 @@
                             <ItemTemplate>
                                 <tr>
                                     <td class="col-id"><%# Eval("Id") %></td>
-                                    <td><%# Server.HtmlEncode(Eval("Email").ToString()) %></td>
+                                    <td><%#: Eval("UserEmail") %></td>
+                                    <td><%#: GetSafeText(Eval("ProductName"), "-") %></td>
                                     <td>
                                         <span class="star-rating-wrap">
-                                            <%# RenderStars(Convert.ToInt32(Eval("Rating"))) %>
+                                            <%# RenderStars(Eval("Rating")) %>
                                         </span>
                                     </td>
-                                    <td><%# Server.HtmlEncode(Eval("Review").ToString()) %></td>
+                                    <td><%#: GetSafeText(Eval("ReviewText"), "No comment") %></td>
+                                    <td><%# FormatDate(Eval("Created_at")) %></td>
                                 </tr>
                             </ItemTemplate>
                         </asp:Repeater>
 
                         <asp:PlaceHolder ID="phNoData" runat="server" Visible="false">
                             <tr>
-                                <td colspan="4" style="text-align: center; color: #8c97a7; padding: 25px;">
+                                <td colspan="6" style="text-align: center; color: #8c97a7; padding: 25px;">
                                     No reviews found
                                 </td>
                             </tr>

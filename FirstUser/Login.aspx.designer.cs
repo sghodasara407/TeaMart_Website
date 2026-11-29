@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace TeaMart
+namespace TeaMart.FirstUser
 {
 
 

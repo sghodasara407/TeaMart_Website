@@ -1,31 +1,10 @@
-﻿<%@ Page Title="Registered Users" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" %>
+﻿<%@ Page Title="Registered Users" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeFile="Users.aspx.cs" Inherits="TeaMart.Admin.Users" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
         .users-container {
             padding: 8px 16px 30px;
             font-family: Arial, Helvetica, sans-serif;
-        }
-
-        /* Top Add User Button */
-        .btn-add-user {
-            display: inline-block;
-            background-color: #1a73e8;
-            color: #ffffff !important;
-            padding: 9px 20px;
-            font-size: 13px;
-            font-weight: 500;
-            border-radius: 6px;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            margin-bottom: 24px;
-            box-shadow: 0 1px 3px rgba(26, 115, 232, 0.3);
-            transition: background-color 0.2s ease;
-        }
-
-        .btn-add-user:hover {
-            background-color: #1557b0;
         }
 
         /* Main Users Card */
@@ -79,8 +58,12 @@
             border-bottom: 1px solid #f8f9fa;
         }
 
+        .users-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
         .users-table td {
-            padding: 16px 14px;
+            padding: 15px 14px;
             font-size: 13px;
             color: #333d4b;
             vertical-align: middle;
@@ -92,35 +75,30 @@
             color: #1c222b;
         }
 
-        /* Square Profile Thumbnail */
-        .profile-thumb {
-            width: 36px;
-            height: 36px;
-            object-fit: cover;
-            border-radius: 4px;
-            background-color: #e2e8f0;
-            display: block;
-            border: 1px solid #cbd5e1;
-        }
-
-        /* Green Update Button */
-        .btn-update-action {
+        /* Status Badges */
+        .badge-status {
             display: inline-block;
-            background-color: #15803d;
-            color: #ffffff !important;
-            padding: 7px 22px;
-            font-size: 12px;
-            font-weight: 600;
-            border-radius: 4px;
-            text-align: center;
-            border: none;
-            cursor: pointer;
-            text-decoration: none;
-            transition: opacity 0.2s ease;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            border-radius: 5px;
         }
 
-        .btn-update-action:hover {
-            opacity: 0.9;
+        .badge-active {
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-inactive {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 30px 14px !important;
+            color: #8c97a7;
+            font-size: 13.5px;
         }
 
         /* Dark Theme Support */
@@ -149,87 +127,63 @@
             border-bottom-color: #343a40;
         }
 
-        html[data-bs-theme="dark"] .profile-thumb {
-            border-color: #495057;
-            background-color: #343a40;
+        html[data-bs-theme="dark"] .users-table tbody tr:hover {
+            background-color: #32383e;
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <div class="users-container">
-        <!-- Add User Top Button -->
-        <asp:HyperLink
-            ID="lnkAddUser"
-            runat="server"
-            NavigateUrl="~/Admin/AddUser.aspx"
-            CssClass="btn-add-user">
-            Add User
-        </asp:HyperLink>
 
         <!-- Main Card Section -->
         <div class="users-card">
-            <h2 class="users-title">Users</h2>
-            <p class="users-subtitle">Below mentioned users are our customers</p>
+            <h2 class="users-title">Registered Users</h2>
+            <p class="users-subtitle">All registered customers from the Register table</p>
+
+            <asp:Label ID="lblError" runat="server" Visible="false" CssClass="d-block mb-3 text-danger fw-bold" Font-Size="13px" />
 
             <div class="users-table-responsive">
                 <table class="users-table">
                     <thead>
                         <tr>
-                            <th style="width: 5%;">Id</th>
-                            <th style="width: 10%;">Profile Picture</th>
-                            <th style="width: 12%;">First_name</th>
-                            <th style="width: 12%;">Last_name</th>
-                            <th style="width: 23%;">Email</th>
-                            <th style="width: 13%;">Phone_number</th>
-                            <th style="width: 10%;">Address</th>
-                            <th style="width: 8%;">Status</th>
-                            <th style="width: 7%;">Update</th>
+                            <th>Id</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Email</th>
+                            <th>Password</th>
+                            <th>Phone Number</th>
+                            <th>Pincode</th>
+                            <th>Address</th>
+                            <th>Status</th>                    
                         </tr>
                     </thead>
                     <tbody>
-                        
-                        <!-- Existing Data Row 1: Sujal Desai -->
-                        <tr>
-                            <td class="col-id">1</td>
-                            <td>
-                                <img src="<%= ResolveUrl("~/images/Sujal.jpeg") %>"
-                                     class="profile-thumb"
-                                     alt="Profile"
-                                     onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'36\' height=\'36\' fill=\'%2394a3b8\' viewBox=\'0 0 24 24\'><rect width=\'24\' height=\'24\' fill=\'%23e2e8f0\'/><circle cx=\'12\' cy=\'8\' r=\'4\'/><path d=\'M4 20c0-4 4-6 8-6s8 2 8 6\'/></svg>';" />
-                            </td>
-                            <td>Sujal</td>
-                            <td>Desai</td>
-                            <td>sujal@example.com</td>
-                            <td>9876543210</td>
-                            <td>Rajkot</td>
-                            <td>Active</td>
-                            <td>
-                                <a href="<%= ResolveUrl("~/Admin/UpdateUser.aspx?id=1") %>"
-                                   class="btn-update-action">Update</a>
-                            </td>
-                        </tr>
+                        <asp:Repeater ID="rptUsers" runat="server">
+                            <ItemTemplate>
+                                <tr>
+                                    <td class="col-id"><%# Eval("Id") %></td>
+                                    <td><%#: Eval("First_Name") %></td>
+                                    <td><%#: Eval("Last_Name") %></td>
+                                    <td><%#: Eval("Email") %></td>
+                                    <td><%#: Eval("Password") %></td>
+                                    <td><%#: Eval("Phone_Number") %></td>
+                                    <td><%#: Eval("Pincode") %></td>
+                                    <td><%#: Eval("Address") %></td>
+                                    <td>
+                                        <span class='<%# GetStatusClass(Eval("Status")) %>'>
+                                            <%#: GetStatusText(Eval("Status")) %>
+                                        </span>
+                                    </td>                                  
+                                </tr>
+                            </ItemTemplate>
+                        </asp:Repeater>
 
-                        <!-- Existing Data Row 2: Shreyu Ghodasara -->
-                        <tr>
-                            <td class="col-id">2</td>
-                            <td>
-                                <img src="<%= ResolveUrl("~/images/Shreyu.png") %>"
-                                     class="profile-thumb"
-                                     alt="Profile"
-                                     onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'36\' height=\'36\' fill=\'%2394a3b8\' viewBox=\'0 0 24 24\'><rect width=\'24\' height=\'24\' fill=\'%23e2e8f0\'/><circle cx=\'12\' cy=\'8\' r=\'4\'/><path d=\'M4 20c0-4 4-6 8-6s8 2 8 6\'/></svg>';" />
-                            </td>
-                            <td>Shreyu</td>
-                            <td>Ghodasara</td>
-                            <td>shreyu@example.com</td>
-                            <td>9876543211</td>
-                            <td>Rajkot</td>
-                            <td>Active</td>
-                            <td>
-                                <a href="<%= ResolveUrl("~/Admin/UpdateUser.aspx?id=2") %>"
-                                   class="btn-update-action">Update</a>
-                            </td>
-                        </tr>
+                        <asp:PlaceHolder ID="phEmpty" runat="server" Visible="false">
+                            <tr>
+                                <td colspan="10" class="empty-row">No registered users found.</td>
+                            </tr>
+                        </asp:PlaceHolder>
                     </tbody>
                 </table>
             </div>

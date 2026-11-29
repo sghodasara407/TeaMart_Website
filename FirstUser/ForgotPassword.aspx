@@ -1,7 +1,6 @@
-﻿<%@ Page Title="Forgot Password - TeaMart" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ForgotPassword.aspx.cs" Inherits="TeaMart.ForgotPassword" %>
+﻿<%@ Page Title="Forgot Password - TeaMart" Language="C#" MasterPageFile="~/FirstUser/Site.Master" AutoEventWireup="true" CodeBehind="ForgotPassword.aspx.cs" Inherits="TeaMart.FirstUser.ForgotPassword" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
-
     <style>
         .forgot-bg {
             background-color: #92B29F;
@@ -33,7 +32,7 @@
             font-size: 13.5px;
             color: #718096;
             line-height: 1.6;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
 
         .forgot-field {
@@ -86,7 +85,8 @@
 
         .back-link {
             font-size: 13px;
-            color: #718096;
+            color: #1E4D2B;
+            font-weight: 600;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
@@ -94,7 +94,7 @@
         }
 
         .back-link:hover {
-            color: #1E4D2B;
+            text-decoration: underline;
         }
 
         .text-danger-sm {
@@ -114,8 +114,10 @@
             <div class="forgot-title">Forgot Password</div>
 
             <div class="forgot-desc">
-                Enter your email address and we'll send you a link to reset your password.
+                Enter your registered email address and we'll send you a link to reset your password.
             </div>
+
+            <asp:Label ID="lblMsg" runat="server" Visible="false" CssClass="d-block mb-3 fw-bold" Font-Size="14px"></asp:Label>
 
             <div class="forgot-field">
                 <label>Email Address</label>
@@ -131,17 +133,19 @@
                     ControlToValidate="txtEmail"
                     ErrorMessage="Enter your email"
                     CssClass="text-danger-sm"
-                    Display="Dynamic">
+                    Display="Dynamic"
+                    ValidationGroup="ForgotGroup">
                 </asp:RequiredFieldValidator>
 
                 <asp:RegularExpressionValidator
                     ID="revEmail"
                     runat="server"
                     ControlToValidate="txtEmail"
-                    ErrorMessage="Enter True Email"
-                    ValidationExpression="^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$"
+                    ErrorMessage="Enter a valid email address"
+                    ValidationExpression="^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$"
                     CssClass="text-danger-sm"
-                    Display="Dynamic">
+                    Display="Dynamic"
+                    ValidationGroup="ForgotGroup">
                 </asp:RegularExpressionValidator>
             </div>
 
@@ -150,11 +154,13 @@
                 runat="server"
                 Text="Send Reset Link"
                 CssClass="btn-reset-dark"
-                CausesValidation="true" />
+                CausesValidation="true"
+                ValidationGroup="ForgotGroup"
+                OnClick="btnReset_Click" />
 
             <div>
-                <a href="Login.aspx" class="back-link" style="color:blue">
-                    <i class="fa-solid fa-arrow-left"></i>Back to Login
+                <a href="Login.aspx" class="back-link">
+                    &larr; Back to Login
                 </a>
             </div>
 

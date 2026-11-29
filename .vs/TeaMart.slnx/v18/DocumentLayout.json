@@ -1,0 +1,110 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Visual Studio\\Projects\\TeaMart\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|d:\\visual studio\\projects\\teamart\\admin\\update_offers.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
+      "RelativeMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|solutionrelative:admin\\update_offers.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|d:\\visual studio\\projects\\teamart\\admin\\update_offers.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|solutionrelative:admin\\update_offers.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|d:\\visual studio\\projects\\teamart\\admin\\offers.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|solutionrelative:admin\\offers.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|d:\\visual studio\\projects\\teamart\\admin\\add_offers.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|solutionrelative:admin\\add_offers.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|d:\\visual studio\\projects\\teamart\\admin\\add_offers.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
+      "RelativeMoniker": "D:0:0:{EF89DF03-3870-48AB-96CD-D6EE60B9CDFD}|TeaMart.csproj|solutionrelative:admin\\add_offers.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Update_offers.aspx.cs",
+              "DocumentMoniker": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Update_offers.aspx.cs",
+              "RelativeDocumentMoniker": "Admin\\Update_offers.aspx.cs",
+              "ToolTip": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Update_offers.aspx.cs",
+              "RelativeToolTip": "Admin\\Update_offers.aspx.cs",
+              "ViewState": "AgIAALsBAAAAAAAAAAAwwNEBAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T17:14:23.342Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Update_offers.aspx",
+              "DocumentMoniker": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Update_offers.aspx",
+              "RelativeDocumentMoniker": "Admin\\Update_offers.aspx",
+              "ToolTip": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Update_offers.aspx",
+              "RelativeToolTip": "Admin\\Update_offers.aspx",
+              "LogicalView": "7651a703-06e5-11d1-8ebd-00a0c90f26ea",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000195|",
+              "WhenOpened": "2026-11-28T17:14:22.028Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Offers.aspx.cs",
+              "DocumentMoniker": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Offers.aspx.cs",
+              "RelativeDocumentMoniker": "Admin\\Offers.aspx.cs",
+              "ToolTip": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Offers.aspx.cs",
+              "RelativeToolTip": "Admin\\Offers.aspx.cs",
+              "ViewState": "AgIAAOIAAAAAAAAAAAAwwOkAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T17:13:06.626Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Add_offers.aspx",
+              "DocumentMoniker": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Add_offers.aspx",
+              "RelativeDocumentMoniker": "Admin\\Add_offers.aspx",
+              "ToolTip": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Add_offers.aspx",
+              "RelativeToolTip": "Admin\\Add_offers.aspx",
+              "LogicalView": "7651a703-06e5-11d1-8ebd-00a0c90f26ea",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000195|",
+              "WhenOpened": "2026-11-28T17:08:35.313Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Add_offers.aspx.cs",
+              "DocumentMoniker": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Add_offers.aspx.cs",
+              "RelativeDocumentMoniker": "Admin\\Add_offers.aspx.cs",
+              "ToolTip": "D:\\Visual Studio\\Projects\\TeaMart\\Admin\\Add_offers.aspx.cs",
+              "RelativeToolTip": "Admin\\Add_offers.aspx.cs",
+              "ViewState": "AgIAAOEAAAAAAAAAAAAwwPcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T17:08:34.561Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

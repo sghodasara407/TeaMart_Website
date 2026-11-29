@@ -1,8 +1,6 @@
-﻿<%@ Page Title="Coffee Collection - TeaMart" Language="C#" MasterPageFile="~/FirstUser/Site.Master" AutoEventWireup="true" CodeBehind="Coffee.aspx.cs" Inherits="TeaMart.Coffee" %>
+﻿<%@ Page Title="Coffee Collection - TeaMart" Language="C#" MasterPageFile="~/FirstUser/Site.Master" AutoEventWireup="true" CodeFile="Coffee.aspx.cs" Inherits="TeaMart.FirstUser.Coffee" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
     <style>
         .coffee-page-wrapper {
@@ -91,6 +89,11 @@
             box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
         }
 
+        .badge-out {
+            background-color: #ef4444;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
+        }
+
         /* Card Content Body */
         .coffee-card-content {
             padding: 22px 22px 20px 22px;
@@ -104,6 +107,7 @@
             display: flex;
             gap: 6px;
             margin-bottom: 12px;
+            flex-wrap: wrap;
         }
 
         .tag-pill {
@@ -139,10 +143,21 @@
             align-items: center;
         }
 
+        .price-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
         .item-price {
             font-size: 18px;
             font-weight: 800;
             color: #0f172a;
+        }
+
+        .old-price {
+            font-size: 12px;
+            color: #94a3b8;
+            text-decoration: line-through;
         }
 
         .controls-group {
@@ -217,11 +232,27 @@
                 background-color: #0d2617;
             }
 
+            .btn-cart-add:disabled {
+                background-color: #94a3b8;
+                cursor: not-allowed;
+            }
+
             .btn-cart-add i {
                 font-size: 11.5px;
             }
 
-        /* Message Box */
+        /* Empty & Status Messages */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #eef0f2;
+            color: #64748b;
+            font-size: 15px;
+        }
+
         #coffeeMessage {
             display: none;
             max-width: 1200px;
@@ -264,124 +295,65 @@
             <p>Artisanal blends for the perfect morning ritual.</p>
         </div>
 
-        <!-- Cards Grid -->
+        <!-- Dynamic Cards Grid -->
         <div class="cards-grid">
 
-            <!-- Card 1: Dark Roast Whole Bean -->
-            <div class="coffee-card">
-                <div class="coffee-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/C1.jpg") %>' alt="Dark Roast Whole Bean" onerror="this.src='/images/C1.jpg';" />
-                    <span class="card-badge">Organic</span>
-                </div>
-                <div class="coffee-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Bold</span>
-                        <span class="tag-pill">Chocolate</span>
-                    </div>
-                    <h3 class="coffee-item-title">Dark Roast Whole Bean</h3>
-                    <p class="coffee-item-desc">Rich, oily beans with notes of dark chocolate and toasted nuts.</p>
-                    <div class="coffee-footer-row">
-                        <span class="item-price">&#8377;18.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('c_qty1')">-</button>
-                                <input type="text" id="c_qty1" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('c_qty1')">+</button>
-                            </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Dark Roast Whole Bean', 18.00, 'c_qty1')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
+            <asp:Repeater ID="rptCoffeeCollection" runat="server">
+                <ItemTemplate>
+                    <div class="coffee-card">
+                        <div class="coffee-img-wrap">
+                            <img src='<%# GetImageUrl(Eval("ImageUrl")) %>'
+                                 alt='<%#: Eval("Name") %>'
+                                 onerror="this.onerror=null;this.src='/images/C1.jpg';" />
+                            <span class='<%# IsInStock(Eval("Quantity")) ? "card-badge" : "card-badge badge-out" %>'>
+                                <%# IsInStock(Eval("Quantity")) ? "Fresh" : "Out of Stock" %>
+                            </span>
                         </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Card 2: Green Coffee Beans -->
-            <div class="coffee-card">
-                <div class="coffee-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/C2.jpg") %>' alt="Green Coffee Beans" onerror="this.src='/images/C2.jpg';" />
-                    <span class="card-badge">Raw</span>
-                </div>
-                <div class="coffee-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Natural</span>
-                        <span class="tag-pill">Unroasted</span>
-                    </div>
-                    <h3 class="coffee-item-title">Green Coffee Beans</h3>
-                    <p class="coffee-item-desc">Premium unroasted beans, pale green and textured, perfect for home roasting enthusiasts.</p>
-                    <div class="coffee-footer-row">
-                        <span class="item-price">&#8377;14.00</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('c_qty2')">-</button>
-                                <input type="text" id="c_qty2" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('c_qty2')">+</button>
+                        <div class="coffee-card-content">
+                            <div class="tags-list">
+                                <asp:Repeater ID="rptTags" runat="server" DataSource='<%# GetTags(Eval("Tag")) %>'>
+                                    <ItemTemplate>
+                                        <span class="tag-pill"><%#: Container.DataItem %></span>
+                                    </ItemTemplate>
+                                </asp:Repeater>
                             </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Green Coffee Beans', 14.00, 'c_qty2')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Card 3: Light Roast Beans -->
-            <div class="coffee-card">
-                <div class="coffee-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/C2.jpg") %>' alt="Light Roast Beans" onerror="this.src='/images/C2.jpg';" />
-                    <span class="card-badge">Bright</span>
-                </div>
-                <div class="coffee-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Floral</span>
-                        <span class="tag-pill">Fruity</span>
-                    </div>
-                    <h3 class="coffee-item-title">Light Roast Beans</h3>
-                    <p class="coffee-item-desc">Bright and acidic with floral notes, highlighting the unique origin characteristics.</p>
-                    <div class="coffee-footer-row">
-                        <span class="item-price">&#8377;16.50</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('c_qty3')">-</button>
-                                <input type="text" id="c_qty3" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('c_qty3')">+</button>
-                            </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Light Roast Beans', 16.50, 'c_qty3')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            <h3 class="coffee-item-title"><%#: Eval("Name") %></h3>
+                            <p class="coffee-item-desc"><%#: Eval("Description") %></p>
 
-            <!-- Card 4: Medium Roast Beans -->
-            <div class="coffee-card">
-                <div class="coffee-img-wrap">
-                    <img src='<%= ResolveUrl("~/images/C1.jpg") %>' alt="Medium Roast Beans" onerror="this.src='/images/C1.jpg';" />
-                    <span class="card-badge">Classic</span>
-                </div>
-                <div class="coffee-card-content">
-                    <div class="tags-list">
-                        <span class="tag-pill">Caramel</span>
-                        <span class="tag-pill">Balanced</span>
-                    </div>
-                    <h3 class="coffee-item-title">Medium Roast Beans</h3>
-                    <p class="coffee-item-desc">Balanced body and acidity with a light sheen and notes of caramel and toasted nuts.</p>
-                    <div class="coffee-footer-row">
-                        <span class="item-price">&#8377;16.50</span>
-                        <div class="controls-group">
-                            <div class="stepper-box">
-                                <button type="button" class="stepper-btn" onclick="decreaseQty('c_qty4')">-</button>
-                                <input type="text" id="c_qty4" class="stepper-input" value="1" readonly />
-                                <button type="button" class="stepper-btn" onclick="increaseQty('c_qty4')">+</button>
+                            <div class="coffee-footer-row">
+                                <div class="price-wrap">
+                                    <span class="item-price">&#8377;<%# GetDisplayPrice(Eval("Price"), Eval("New_Price")) %></span>
+                                    <asp:PlaceHolder runat="server" Visible='<%# HasDiscount(Eval("Price"), Eval("New_Price")) %>'>
+                                        <span class="old-price">&#8377;<%# FormatAmount(Eval("Price")) %></span>
+                                    </asp:PlaceHolder>
+                                </div>
+
+                                <div class="controls-group">
+                                    <div class="stepper-box">
+                                        <button type="button" class="stepper-btn" onclick="decreaseQty('c_qty_<%# Eval("Id") %>')">-</button>
+                                        <input type="text" id='c_qty_<%# Eval("Id") %>' class="stepper-input" value="1" readonly />
+                                        <button type="button" class="stepper-btn" onclick="increaseQty('c_qty_<%# Eval("Id") %>', <%# GetMaxQty(Eval("Quantity")) %>)">+</button>
+                                    </div>
+                                    <button type="button"
+                                            class="btn-cart-add"
+                                            <%# IsInStock(Eval("Quantity")) ? "" : "disabled='disabled'" %>
+                                            onclick="addToCart('<%# EscapeJs(Eval("Name")) %>', <%# GetDisplayPrice(Eval("Price"), Eval("New_Price")) %>, 'c_qty_<%# Eval("Id") %>')">
+                                        <i class="fa-solid fa-basket-shopping"></i>Add
+                                    </button>
+                                </div>
                             </div>
-                            <button type="button" class="btn-cart-add" onclick="addToCart('Medium Roast Beans', 16.50, 'c_qty4')">
-                                <i class="fa-solid fa-basket-shopping"></i>Add
-                            </button>
                         </div>
                     </div>
+                </ItemTemplate>
+            </asp:Repeater>
+
+            <asp:PlaceHolder ID="phNoCoffee" runat="server" Visible="false">
+                <div class="empty-state">
+                    <asp:Label ID="lblStatus" runat="server" Text="No coffee products available right now." />
                 </div>
-            </div>
+            </asp:PlaceHolder>
 
         </div>
 
@@ -392,12 +364,13 @@
 
     <!-- Stepper & Add to Cart JavaScript -->
     <script type="text/javascript">
-function increaseQty(qtyId) {
+function increaseQty(qtyId, maxQty) {
     var qtyElement = document.getElementById(qtyId);
     if (!qtyElement) return;
 
+    var limit = maxQty > 0 ? maxQty : 99;
     var qty = parseInt(qtyElement.value, 10) || 1;
-    if (qty < 99) {
+    if (qty < limit) {
         qtyElement.value = qty + 1;
     }
 }

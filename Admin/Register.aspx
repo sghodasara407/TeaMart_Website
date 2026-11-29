@@ -1,14 +1,102 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" %>
+<%@ Import Namespace="System.Data.SqlClient" %>
+<%@ Import Namespace="System.IO" %>
+<%@ Import Namespace="System.Drawing" %>
+
 <script runat="server">
+    string connStr = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\TeaMart.mdf;Integrated Security=True";
+
     protected void btnRegister_Click(object sender, EventArgs e)
     {
         if (Page.IsValid)
         {
-            // રજીસ્ટ્રેશન પછી લોગિન પેજ પર રીડાયરેક્ટ થશે
-            Response.Redirect("Login.aspx");
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connStr))
+                {
+                    con.Open();
+
+                    // 1. Check karo ke Email pehle thi registered to nathi ne
+                    string checkQuery = "SELECT COUNT(*) FROM [AdminRegister] WHERE Email = @Email";
+                    using (SqlCommand checkCmd = new SqlCommand(checkQuery, con))
+                    {
+                        checkCmd.Parameters.AddWithValue("@Email", txtEmail.Text.Trim());
+                        int count = (int)checkCmd.ExecuteScalar();
+
+                        if (count > 0)
+                        {
+                            lblMessage.Visible = true;
+                            lblMessage.ForeColor = Color.Red;
+                            lblMessage.Text = "This Admin Email is already registered! Please Login.";
+                            return;
+                        }
+                    }
+
+                    // 2. Profile Picture Upload (Optional)
+                    string imagePath = "default-admin.png"; // Jo photo select na kare to default naam
+                    if (fuProfilePicture.HasFile)
+                    {
+                        string ext = Path.GetExtension(fuProfilePicture.FileName).ToLower();
+                        if (ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp")
+                        {
+                            string folderPath = Server.MapPath("~/images/Admin/");
+                            if (!Directory.Exists(folderPath))
+                            {
+                                Directory.CreateDirectory(folderPath);
+                            }
+
+                            string fileName = Guid.NewGuid().ToString() + ext;
+                            fuProfilePicture.SaveAs(Path.Combine(folderPath, fileName));
+                            imagePath = "~/images/Admin/" + fileName;
+                        }
+                        else
+                        {
+                            lblMessage.Visible = true;
+                            lblMessage.ForeColor = Color.Red;
+                            lblMessage.Text = "Only .jpg, .jpeg, .png, or .webp images are allowed!";
+                            return;
+                        }
+                    }
+
+                    // 3. Insert Admin Data into AdminRegister Table
+                    string insertQuery = @"INSERT INTO [AdminRegister] 
+                                           (Full_Name, Email, Password, Profile_Picture) 
+                                           VALUES 
+                                           (@Full_Name, @Email, @Password, @Profile_Picture)";
+
+                    using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Full_Name", txtName.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Email", txtEmail.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Password", txtPassword.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Profile_Picture", imagePath);
+
+                        int rows = cmd.ExecuteNonQuery();
+
+                        if (rows > 0)
+                        {
+                            string script = "alert('Admin Registered Successfully! Please Login.'); window.location='Login.aspx';";
+                            ClientScript.RegisterStartupScript(this.GetType(), "AdminSuccess", script, true);
+                        }
+                        else
+                        {
+                            lblMessage.Visible = true;
+                            lblMessage.ForeColor = Color.Red;
+                            lblMessage.Text = "Registration failed. Please try again.";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                lblMessage.Visible = true;
+                lblMessage.ForeColor = Color.Red;
+                lblMessage.Text = "Error: " + ex.Message;
+            }
         }
     }
 </script>
+
 <!DOCTYPE html>
 <html lang="en">
 <head runat="server">
@@ -27,7 +115,7 @@
             width: 100%;
             min-height: 100%;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-            background-color: #d1d5db; /* લોગિન પેજ જેવો જ આછો ગ્રે બેકગ્રાઉન્ડ */
+            background-color: #d1d5db;
         }
 
         .register-wrapper {
@@ -134,28 +222,13 @@
             text-decoration: underline;
         }
 
-        .btn-back-home {
-            display: inline-block;
-            background-color: #1a73e8;
-            color: #ffffff;
-            font-size: 11.5px;
-            font-weight: 500;
-            padding: 7px 14px;
-            border-radius: 5px;
-            text-decoration: none;
-            transition: background-color 0.2s ease;
-        }
-
-        .btn-back-home:hover {
-            background-color: #1557b0;
-        }
-
         .register-message {
             display: block;
             text-align: center;
             color: #ef4444;
             font-size: 12px;
             margin-bottom: 12px;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -193,18 +266,6 @@
                         ControlToValidate="txtEmail"
                         ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$"
                         ErrorMessage="Enter a valid email address"
-                        CssClass="error-text"
-                        Display="Dynamic"
-                        ValidationGroup="RegisterGroup" />
-                </div>
-
-                <!-- Secret Admin Key -->
-                <div class="form-group">
-                    <asp:Label ID="lblAdminKey" runat="server" AssociatedControlID="txtAdminKey" CssClass="form-label" Text="Secret Admin Key:" />
-                    <asp:TextBox ID="txtAdminKey" runat="server" CssClass="form-control" TextMode="Password" MaxLength="200" />
-                    <asp:RequiredFieldValidator ID="rfvAdminKey" runat="server"
-                        ControlToValidate="txtAdminKey"
-                        ErrorMessage="Secret Admin Key is required"
                         CssClass="error-text"
                         Display="Dynamic"
                         ValidationGroup="RegisterGroup" />
@@ -264,12 +325,11 @@
                     ValidationGroup="RegisterGroup"
                     OnClick="btnRegister_Click" />
 
-                <!-- Bottom Row: Login & Back to Home Button -->
+                <!-- Bottom Row: Login Link -->
                 <div class="footer-action-row">
                     <div>
                         Already registered? <a href="Login.aspx" class="login-link">Login</a>
                     </div>
-                    
                 </div>
             </div>
         </div>

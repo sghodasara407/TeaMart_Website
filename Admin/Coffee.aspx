@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Coffee Management" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeBehind="Coffee.aspx.cs" Inherits="TeaMart.Admin.Coffee" %>
+﻿<%@ Page Title="Coffee Management" Language="C#" MasterPageFile="~/Admin/Site2.Master" AutoEventWireup="true" CodeFile="Coffee.aspx.cs" Inherits="TeaMart.Admin.Coffee" %>
 
 <asp:Content ID="ContentHead" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -7,7 +7,6 @@
             font-family: Arial, Helvetica, sans-serif;
         }
 
-        /* Top Add New Coffee Button */
         .btn-add-coffee {
             display: inline-block;
             background-color: #1a73e8;
@@ -28,7 +27,6 @@
             background-color: #1557b0;
         }
 
-        /* Main Card */
         .coffee-card {
             background: #ffffff;
             border-radius: 12px;
@@ -51,7 +49,27 @@
             font-weight: 400;
         }
 
-        /* Table Design */
+        .status-msg {
+            display: block;
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background-color: #ecfdf5;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        .status-error {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fee2e2;
+        }
+
         .coffee-table-responsive {
             width: 100%;
             overflow-x: auto;
@@ -91,7 +109,6 @@
             color: #1c222b;
         }
 
-        /* Coffee Thumbnail */
         .coffee-thumbnail {
             width: 60px;
             height: 50px;
@@ -101,7 +118,6 @@
             display: block;
         }
 
-        /* Action Buttons */
         .btn-action {
             display: inline-block;
             padding: 6px 16px;
@@ -128,7 +144,13 @@
             background-color: #dc2626;
         }
 
-        /* Dark Theme Support */
+        .no-data-msg {
+            text-align: center;
+            padding: 28px 14px;
+            color: #8c97a7;
+            font-size: 14px;
+        }
+
         html[data-bs-theme="dark"] .coffee-card {
             background: #2b3035;
             border-color: #3a3f45;
@@ -140,7 +162,8 @@
             color: #f8fafc;
         }
 
-        html[data-bs-theme="dark"] .coffee-subtitle {
+        html[data-bs-theme="dark"] .coffee-subtitle,
+        html[data-bs-theme="dark"] .no-data-msg {
             color: #94a3b8;
         }
 
@@ -160,16 +183,15 @@
     </style>
 
     <script type="text/javascript">
-        function confirmCoffeeDelete() {
-            return confirm('Are you sure you want to delete this coffee item?');
-        }
-    </script>
+function confirmCoffeeDelete() {
+    return confirm('Are you sure you want to delete this coffee item?');
+}
+</script>
 </asp:Content>
 
 <asp:Content ID="ContentMain" ContentPlaceHolderID="MainContent" runat="server">
     <div class="coffee-container">
 
-        <!-- Add New Coffee Button (Opens AddCoffee.aspx) -->
         <asp:HyperLink 
             ID="lnkAddCoffee" 
             runat="server" 
@@ -178,10 +200,11 @@
             + Add New Coffee
         </asp:HyperLink>
 
-        <!-- Main Card -->
         <div class="coffee-card">
             <h2 class="coffee-title">Coffee</h2>
             <p class="coffee-subtitle">Here are all available coffee products!</p>
+
+            <asp:Label ID="lblMsg" runat="server" CssClass="status-msg" Visible="false" />
 
             <div class="coffee-table-responsive">
                 <table class="coffee-table">
@@ -198,49 +221,43 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Row 1 -->
-                        <tr>
-                            <td class="col-id">1</td>
-                            <td>
-                                <img src='<%= ResolveUrl("~/images/C1.jpg") %>' 
-                                     alt="Espresso" 
-                                     class="coffee-thumbnail" 
-                                     onerror="this.src='/images/C1.jpg';" />
-                            </td>
-                            <td>Espresso</td>
-                            <td>Strong, concentrated coffee served in shots.</td>
-                            <td>&#8377;140</td>
-                            <td>40</td>
-                            <td>
-                                <a href='<%= ResolveUrl("~/Admin/UpdateCoffee.aspx?id=1") %>' class="btn-action btn-update">Update</a>
-                            </td>
-                            <td>
-                                <a href='<%= ResolveUrl("~/Admin/DeleteCoffee.aspx?id=1") %>' class="btn-action btn-delete" onclick="return confirmCoffeeDelete();">Delete</a>
-                            </td>
-                        </tr>
-
-                        <!-- Row 2 -->
-                        <tr>
-                            <td class="col-id">2</td>
-                            <td>
-                                <img src='<%= ResolveUrl("~/images/C2.jpg") %>' 
-                                     alt="Cappuccino" 
-                                     class="coffee-thumbnail" 
-                                     onerror="this.src='/images/C2.jpg';" />
-                            </td>
-                            <td>Cappuccino</td>
-                            <td>Espresso topped with creamy foamed milk.</td>
-                            <td>&#8377;180</td>
-                            <td>30</td>
-                            <td>
-                                <a href='<%= ResolveUrl("~/Admin/UpdateCoffee.aspx?id=2") %>' class="btn-action btn-update">Update</a>
-                            </td>
-                            <td>
-                                <a href='<%= ResolveUrl("~/Admin/DeleteCoffee.aspx?id=2") %>' class="btn-action btn-delete" onclick="return confirmCoffeeDelete();">Delete</a>
-                            </td>
-                        </tr>
+                        <asp:Repeater ID="rptCoffee" runat="server" OnItemCommand="rptCoffee_ItemCommand">
+                            <ItemTemplate>
+                                <tr>
+                                    <td class="col-id"><%# Container.ItemIndex + 1 %></td>
+                                    <td>
+                                        <img src='<%# GetImageUrl(Eval("ImageUrl")) %>'
+                                             alt='<%# Eval("Name") %>'
+                                             class="coffee-thumbnail" />
+                                    </td>
+                                    <td><%# Eval("Name") %></td>
+                                    <td><%# Eval("Description") %></td>
+                                    <td>&#8377;<%# Eval("Price", "{0:0.##}") %></td>
+                                    <td><%# Eval("Quantity") %></td>
+                                    <td>
+                                        <a href='<%# ResolveUrl("~/Admin/UpdateCoffee.aspx?id=" + Eval("Id")) %>'
+                                           class="btn-action btn-update">
+                                            Update
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <asp:LinkButton ID="btnDelete" runat="server"
+                                            CssClass="btn-action btn-delete"
+                                            CommandName="DeleteCoffee"
+                                            CommandArgument='<%# Eval("Id") %>'
+                                            OnClientClick="return confirmCoffeeDelete();">
+                                            Delete
+                                        </asp:LinkButton>
+                                    </td>
+                                </tr>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </tbody>
                 </table>
+
+                <asp:Panel ID="pnlNoData" runat="server" Visible="false" CssClass="no-data-msg">
+                    No coffee products found. Click "+ Add New Coffee" to add one.
+                </asp:Panel>
             </div>
         </div>
 

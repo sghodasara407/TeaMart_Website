@@ -1,4 +1,59 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" %>
+<%@ Import Namespace="System.Data.SqlClient" %>
+<%@ Import Namespace="System.Drawing" %>
+
+<script runat="server">
+    string connStr = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\TeaMart.mdf;Integrated Security=True";
+
+    protected void btnLogin_Click(object sender, EventArgs e)
+    {
+        if (Page.IsValid)
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connStr))
+                {
+                    con.Open();
+
+                    string query = "SELECT AdminId, Full_Name, Email, Profile_Picture FROM [AdminRegister] WHERE Email = @Email AND Password = @Password";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Email", txtEmail.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Password", txtPassword.Text.Trim());
+
+                        using (SqlDataReader dr = cmd.ExecuteReader())
+                        {
+                            if (dr.Read())
+                            {
+                                // Admin Session store karo
+                                Session["AdminId"] = dr["AdminId"].ToString();
+                                Session["AdminName"] = dr["Full_Name"].ToString().Trim();
+                                Session["AdminEmail"] = dr["Email"].ToString().Trim();
+                                Session["AdminPic"] = dr["Profile_Picture"].ToString().Trim();
+
+                                Response.Redirect("Dashboard.aspx");
+                            }
+                            else
+                            {
+                                lblMessage.Visible = true;
+                                lblMessage.ForeColor = Color.Red;
+                                lblMessage.Text = "Invalid Admin Email or Password! Please register first.";
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                lblMessage.Visible = true;
+                lblMessage.ForeColor = Color.Red;
+                lblMessage.Text = "Error: " + ex.Message;
+            }
+        }
+    }
+</script>
+
 <!DOCTYPE html>
 <html lang="en">
 <head runat="server">
@@ -17,7 +72,7 @@
             width: 100%;
             height: 100%;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-            background-color: #d1d5db; /* બીજી ઈમેજ મુજબ આછો ગ્રે બેકગ્રાઉન્ડ */
+            background-color: #d1d5db; 
         }
 
         .login-wrapper {
@@ -130,29 +185,13 @@
             text-decoration: underline;
         }
 
-        /* જમણી બાજુનું Back to Home બટન */
-        .btn-back-home {
-            display: inline-block;
-            background-color: #1a73e8;
-            color: #ffffff;
-            font-size: 11.5px;
-            font-weight: 500;
-            padding: 7px 14px;
-            border-radius: 5px;
-            text-decoration: none;
-            transition: background-color 0.2s ease;
-        }
-
-        .btn-back-home:hover {
-            background-color: #1557b0;
-        }
-
         .login-message {
             display: block;
             text-align: center;
             color: #ef4444;
             font-size: 12px;
             margin-bottom: 12px;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -188,22 +227,21 @@
                         ValidationGroup="LoginGroup" />
                 </div>
 
-                <!-- Forgot Password -->
-                <a href="ForgotPassword.aspx" class="forgot-link">Forgot password?</a>
+                
 
                 <!-- Login Button -->
                 <asp:Button ID="btnLogin" runat="server"
                     Text="Login"
                     CssClass="btn-login"
+                    CausesValidation="true"
                     ValidationGroup="LoginGroup"
-                    PostBackUrl="Dashboard.aspx" />
+                    OnClick="btnLogin_Click" />
 
-                <!-- Bottom Row: Sign Up & Back to Home Button -->
+                <!-- Bottom Row: Sign Up Link -->
                 <div class="footer-action-row">
                     <div>
                         If you are not registered, please <a href="Register.aspx" class="signup-link">Sign Up</a>
                     </div>
-                  
                 </div>
             </div>
         </div>

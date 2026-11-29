@@ -57,21 +57,43 @@
         }
 
         .col-name {
-            width: 25%;
+            width: 22%;
             line-height: 1.4;
         }
 
         .col-email {
-            width: 32%;
+            width: 28%;
         }
 
         .col-msg {
-            width: 25%;
+            width: 24%;
+        }
+
+        .col-status {
+            width: 10%;
         }
 
         .col-action {
-            width: 12%;
+            width: 10%;
             text-align: right;
+        }
+
+        .badge-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-replied {
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
         }
 
         .btn-reply {
@@ -115,40 +137,33 @@
                             <th class="col-name">Name</th>
                             <th class="col-email">Email</th>
                             <th class="col-msg">Message</th>
+                            <th class="col-status">Status</th>
                             <th class="col-action">Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- રો ૧ (ID: 16) -->
-                        <tr>
-                            <td class="col-id">16</td>
-                            <td class="col-name">Vasu Bhaveshbhai<br />Ghetiya</td>
-                            <td class="col-email">shreyughodasara76@gmail.com</td>
-                            <td class="col-msg">qwertyuiop['</td>
-                            <td class="col-action">
-                                <a href="Contact_reply.aspx?id=16" class="btn-reply">Reply</a>
-                            </td>
-                        </tr>
+                        <asp:Repeater ID="rptContacts" runat="server">
+                            <ItemTemplate>
+                                <tr>
+                                    <td class="col-id"><%# Eval("Id") %></td>
+                                    <td class="col-name"><%# Eval("First_Name").ToString().Trim() %></td>
+                                    <td class="col-email"><%# Eval("Email").ToString().Trim() %></td>
+                                    <td class="col-msg"><%# Eval("Your_Message") %></td>
+                                    <td class="col-status">
+                                        <span class='<%# Eval("Status").ToString().Trim().Equals("Replied", StringComparison.OrdinalIgnoreCase) ? "badge-replied" : "badge-pending" %>'>
+                                            <%# Eval("Status") != DBNull.Value && !string.IsNullOrWhiteSpace(Eval("Status").ToString()) ? Eval("Status").ToString().Trim() : "Pending" %>
+                                        </span>
+                                    </td>
+                                    <td class="col-action">
+                                        <a href='Contact_reply.aspx?id=<%# Eval("Id") %>' class="btn-reply">Reply</a>
+                                    </td>
+                                </tr>
+                            </ItemTemplate>
+                        </asp:Repeater>
 
-                        <!-- રો ૨ (ID: 17) -->
-                        <tr>
-                            <td class="col-id">17</td>
-                            <td class="col-name">Vasu Bhaveshbhai<br />Ghetiya</td>
-                            <td class="col-email">vasughetia995@gmail.com</td>
-                            <td class="col-msg">qwertyuiol;</td>
-                            <td class="col-action">
-                                <a href="Contact_reply.aspx?id=17" class="btn-reply">Reply</a>
-                            </td>
-                        </tr>
-
-                        <!-- રો ૩ (ID: 18) -->
-                        <tr>
-                            <td class="col-id">18</td>
-                            <td class="col-name">Vasu Bhaveshbhai<br />Ghetiya</td>
-                            <td class="col-email">vasughetia995@gmail.com</td>
-                            <td class="col-msg">qwertyu</td>
-                            <td class="col-action">
-                                <a href="Contact_reply.aspx?id=18" class="btn-reply">Reply</a>
+                        <tr id="trNoContacts" runat="server" visible="false">
+                            <td colspan="6" style="text-align: center; padding: 20px; color: #7d879c;">
+                                No customer inquiries found.
                             </td>
                         </tr>
                     </tbody>

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Update Profile - TeaMart" Language="C#" MasterPageFile="~/User/Site1.Master" AutoEventWireup="true" %>
+﻿<%@ Page Title="Update Profile - TeaMart" Language="C#" MasterPageFile="~/User/Site1.Master" AutoEventWireup="true" CodeFile="Profile.aspx.cs" Inherits="TeaMart.User.UserProfile" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -43,7 +43,7 @@
             font-weight: 800;
             color: #1E4D2B;
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
 
         .form-label-custom {
@@ -60,8 +60,10 @@
             border-radius: 8px;
             padding: 10px 14px;
             font-size: 13px;
+            color: #2D3748;
             outline: none;
             margin-bottom: 14px;
+            box-sizing: border-box;
         }
 
             .input-profile:focus {
@@ -79,6 +81,7 @@
             border: none;
             margin-top: 10px;
             cursor: pointer;
+            transition: 0.2s;
         }
 
             .btn-update-profile:hover {
@@ -91,22 +94,43 @@
     <div class="profile-page-bg">
         <div class="profile-wrapper">
             <img src="/images/T1.jpg" class="side-deco-img d-none d-md-block" alt="Tea" />
+            
             <div class="profile-card">
                 <div class="profile-title">Update Profile</div>
+
+                <asp:Label ID="lblMsg" runat="server" Visible="false" CssClass="d-block mb-3 text-center fw-bold" Font-Size="13.5px"></asp:Label>
+
                 <div class="row">
                     <div class="col-6">
-                        <label class="form-label-custom">First Name</label><input type="text" class="input-profile" value="sujal" /></div>
+                        <label class="form-label-custom">First Name</label>
+                        <asp:TextBox ID="txtFirstName" runat="server" CssClass="input-profile" MaxLength="50" required="required" />
+                    </div>
                     <div class="col-6">
-                        <label class="form-label-custom">Last Name</label><input type="text" class="input-profile" value="Desai" /></div>
+                        <label class="form-label-custom">Last Name</label>
+                        <asp:TextBox ID="txtLastName" runat="server" CssClass="input-profile" MaxLength="50" required="required" />
+                    </div>
                 </div>
+
                 <label class="form-label-custom">Email Address</label>
-                <input type="email" class="input-profile" value="sujaldesai@gmail.com" />
+                <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" CssClass="input-profile" MaxLength="100" required="required" />
+
                 <label class="form-label-custom">Phone Number</label>
-                <input type="text" class="input-profile" value="+91 9876543210" />
-                <label class="form-label-custom">Delivery Address</label>
-                <input type="text" class="input-profile" value="rajkot" />
-                <button type="button" class="btn-update-profile">Save Changes</button>
+                <asp:TextBox ID="txtPhone" runat="server" CssClass="input-profile" MaxLength="10" required="required" />
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <label class="form-label-custom">Delivery Address</label>
+                        <asp:TextBox ID="txtAddress" runat="server" CssClass="input-profile" MaxLength="250" required="required" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-custom">Pincode</label>
+                        <asp:TextBox ID="txtPincode" runat="server" CssClass="input-profile" MaxLength="6" placeholder="e.g. 360001" required="required" />
+                    </div>
+                </div>
+
+                <asp:Button ID="btnSave" runat="server" Text="Save Changes" CssClass="btn-update-profile" OnClick="btnSave_Click" />
             </div>
+
             <img src="/images/C1.jpg" class="side-deco-img d-none d-md-block" alt="Matcha" />
         </div>
     </div>
